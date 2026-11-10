@@ -1,0 +1,122 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root { color-scheme: light; }
+  html { scroll-behavior: smooth; }
+  body {
+    @apply bg-cream text-ink font-body;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1,h2,h3,h4,h5,h6 { @apply font-heading text-ink; }
+  ::selection { background:#BAE6FD; color:#0369A1; }
+
+  /* Scrollbar con personalidad (no la gris aburrida del navegador) */
+  ::-webkit-scrollbar { width:12px; height:12px; }
+  ::-webkit-scrollbar-track { background:#FBF3E4; }
+  ::-webkit-scrollbar-thumb {
+    background:linear-gradient(#7DD3FC,#38BDF8);
+    border:3px solid #FBF3E4; border-radius:999px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background:linear-gradient(#38BDF8,#0EA5E9); }
+}
+
+@layer components {
+  /* ---- CLAYMORPHISM: tarjeta plastilina ---- */
+  .clay {
+    @apply bg-paper rounded-4xl shadow-clay border border-white/70;
+  }
+  .clay-press {
+    @apply shadow-clay-inset;
+  }
+
+  /* ---- GLASSMORPHISM: panel de vidrio esmerilado ---- */
+  .glass {
+    @apply backdrop-blur-xl bg-white/55 border border-white/60 shadow-glass;
+  }
+  .glass-dark {
+    @apply backdrop-blur-xl bg-ink/70 border border-white/10;
+  }
+
+  /* ---- AURORA / MESH: fondo animado con blobs que derivan ---- */
+  .aurora {
+    @apply relative overflow-hidden bg-aurora bg-[length:200%_200%];
+  }
+  .aurora::before,
+  .aurora::after {
+    content:""; position:absolute; border-radius:50%; filter:blur(60px);
+    opacity:.55; pointer-events:none; z-index:0;
+  }
+  .aurora::before {
+    width:42rem; height:42rem; left:-10rem; top:-12rem;
+    background:radial-gradient(circle,#7DD3FC,transparent 70%);
+    animation:drift 22s ease-in-out infinite;
+  }
+  .aurora::after {
+    width:36rem; height:36rem; right:-8rem; bottom:-10rem;
+    background:radial-gradient(circle,#6EE7B7,transparent 70%);
+    animation:drift 26s ease-in-out infinite reverse;
+  }
+  .aurora > * { position:relative; z-index:1; }
+
+  /* ---- GRANO de papel (skeuomorphism sutil, quita lo "plastico") ---- */
+  .grain::after {
+    content:""; position:absolute; inset:0; pointer-events:none; z-index:2;
+    opacity:.05; mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---- TRAZO A MANO (hand-drawn): subrayado amarillo hecho a pulso ---- */
+  .hand-underline {
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='16' viewBox='0 0 220 16'%3E%3Cpath d='M3 11C40 4 70 4 110 8C150 12 180 6 217 9' stroke='%23FCD34D' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:bottom center;
+    background-size:100% 0.55em; padding-bottom:0.12em;
+  }
+  .hand-underline-mint {
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='16' viewBox='0 0 220 16'%3E%3Cpath d='M3 11C40 4 70 4 110 8C150 12 180 6 217 9' stroke='%236EE7B7' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:bottom center;
+    background-size:100% 0.55em; padding-bottom:0.12em;
+  }
+
+  /* ---- TILT 3D (preparado para el bento interactiv0) ---- */
+  .tilt-wrap { perspective:1200px; }
+  .tilt { transform-style:preserve-3d; transition:transform .25s ease; will-change:transform; }
+
+  /* ---- MARQUEE (cinta infinita de tags / palabras) ---- */
+  .marquee { display:flex; width:max-content; animation:marquee 28s linear infinite; }
+  .marquee-mask {
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+            mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+  }
+
+  /* ---- Shimmer para estados de carga amigables ---- */
+  .shimmer {
+    background:linear-gradient(90deg,#E0F2FE 25%,#BAE6FD 37%,#E0F2FE 63%);
+    background-size:200% 100%; animation:shimmer 1.6s linear infinite;
+  }
+
+  /* ---- Texto con contorno (kinetic typography estilo sticker) ---- */
+  .sticker-text {
+    -webkit-text-stroke:2px #27313F; paint-order:stroke fill;
+    text-shadow:3px 3px 0 rgba(39,49,63,0.12);
+  }
+}
+
+@layer utilities {
+  .text-balance { text-wrap:balance; }
+  .text-pretty  { text-wrap:pretty; }
+  .no-scrollbar::-webkit-scrollbar { display:none; }
+  .no-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
+}
+
+/* Accesibilidad: quien prefiera menos movimiento lo respeta */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration:0.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:0.001ms !important;
+    scroll-behavior:auto !important;
+  }
+}
