@@ -1,99 +1,60 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { Clock, Tag, ArrowRight, ArrowUpRight, Sparkles, Video, GalleryVerticalEnd, FileText as FileIcon } from 'lucide-react';
+import { SectionTitle } from './ui/SectionTitle';
 import { getPosts } from '../services/postService';
-import { BookOpen, Clock, Tag, ArrowRight } from 'lucide-react';
+import { formatDate } from '../utils/format';
+import { cn } from '../utils/cn';
+
+const TIPO_ICON = { articulo: FileIcon, video: Video, galeria: GalleryVerticalEnd };
 
 export const BlogSection = () => {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState('Todas');
-
   useEffect(() => {
-    const fetchPosts = async () => {
-      setLoading(true);
-      const response = await getPosts(filter !== 'Todas' ? { category: filter } : {});
-      if (response.success) setPosts(response.data);
-      setLoading(false);
-    };
-    fetchPosts();
-  }, [filter]);
-
-  const categories = ['Todas', 'Prevencion', 'Traumatologia', 'Desarrollo'];
+    let alive = true;
+    (async () => { const res = await getPosts({}); if (alive && res.success) setPosts(res.data.slice(0, 3)); setLoading(false); })();
+    return () => { alive = false; };
+  }, []);
 
   return (
-    <section id="blog" className="py-20 bg-gradient-to-b from-white to-cream relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-coral-50 rounded-full mb-4">
-            <span className="font-heading font-bold text-coral-500 text-sm">Consejos para Padres</span>
-          </div>
-          <h2 className="text-3xl lg:text-5xl font-extrabold text-slate-800 mb-4 text-balance">
-            Informacion confiable para <br />
-            <span className="text-sky-500">el cuidado de tus hijos</span>
-          </h2>
+    <section id="blog" className="relative bg-gradient-to-b from-cream to-paper py-20 md:py-28 overflow-hidden grain">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <SectionTitle align="left" eyebrow="Últimos consejos" eyebrowTone="coral" title="Lo más nuevo para" highlight="tus pequeños" />
+          <Link to="/blog" className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white text-ink border-2 border-sky-100 font-heading font-bold shadow-clay-sm hover:shadow-clay hover:text-sky-600 transition-all shrink-0">
+            Ver todo el blog <ArrowUpRight className="w-4 h-4" />
+          </Link>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-3 mb-12">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setFilter(cat)}
-              className={`px-6 py-2.5 rounded-full font-heading font-bold text-sm transition-all ${
-                filter === cat 
-                  ? 'bg-sky-500 text-white shadow-clay' 
-                  : 'bg-white text-slate-600 hover:bg-sky-50 border-2 border-sky-100'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+        <div className="grid md:grid-cols-3 gap-8">
+          {loading ? [0,1,2].map((i) => <div key={i} className="clay rounded-3xl h-80 animate-pulse border-2 border-white" />) :
+            posts.map((post, i) => {
+              const Icon = TIPO_ICON[post.tipo] || FileIcon;
+              return (
+                <motion.article key={post.id} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+                  transition={{ delay: i * 0.08, type: 'spring', stiffness: 160, damping: 20 }} whileHover={{ y: -8 }}
+                  className="group clay rounded-3xl overflow-hidden border-2 border-white shadow-clay hover:shadow-clay-lg flex flex-col">
+                  <Link to={'/blog/' + post.slug} className="relative block h-48 overflow-hidden">
+                    <img src={post.imagen} alt={post.titulo} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy" />
+                    {post.tipo === 'video' && <span className="absolute inset-0 grid place-items-center"><span className="w-14 h-14 rounded-full bg-white/90 grid place-items-center shadow-clay"><Video className="w-6 h-6 text-sky-600" /></span></span>}
+                    <span className="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur text-sky-700 text-xs font-heading font-bold"><Icon className="w-3.5 h-3.5" /> {post.categoria}</span>
+                  </Link>
+                  <div className="p-6 flex flex-col flex-grow">
+                    <div className="flex items-center gap-2 mb-2 text-xs font-body text-ink-mute"><Clock className="w-3.5 h-3.5" /> {formatDate(post.publicadoEn)}</div>
+                    <h3 className="font-display font-bold text-lg text-ink leading-snug mb-2 group-hover:text-sky-600 transition-colors line-clamp-2">{post.titulo}</h3>
+                    <p className="font-body text-sm text-ink-soft leading-relaxed mb-4 flex-grow line-clamp-2">{post.resumen}</p>
+                    <Link to={'/blog/' + post.slug} className="inline-flex items-center gap-1.5 text-sm font-heading font-bold text-sky-600 group-hover:gap-2.5 transition-all">
+                      {post.tipo === 'video' ? 'Ver video' : post.tipo === 'galeria' ? 'Ver galería' : 'Leer'} <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </div>
+                </motion.article>
+              );
+            })}
         </div>
-
-        {loading ? (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="bg-white rounded-3xl h-96 animate-pulse shadow-clay-sm"></div>
-            ))}
-          </div>
-        ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {posts.map((post, index) => (
-              <motion.article
-                key={post.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                whileHover={{ y: -8 }}
-                className="bg-white rounded-3xl overflow-hidden shadow-clay hover:shadow-clay-hover border-2 border-white transition-all flex flex-col"
-              >
-                <div className="h-56 overflow-hidden relative">
-                  <img src={post.coverImage} alt={post.title} className="w-full h-full object-cover transition-transform duration-500 hover:scale-110" />
-                  <div className="absolute top-4 left-4 px-3 py-1 bg-white/90 backdrop-blur text-sky-600 rounded-full text-xs font-bold font-heading flex items-center gap-1">
-                    <Tag className="w-3 h-3" /> {post.category}
-                  </div>
-                </div>
-                <div className="p-6 flex flex-col flex-grow">
-                  <div className="flex items-center gap-3 mb-3 text-xs text-slate-500 font-body">
-                    <span className="px-3 py-1 bg-amber-50 text-amber-700 rounded-full font-bold">
-                      {post.ageRange}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Clock className="w-3 h-3" /> {post.readTime} min lectura
-                    </span>
-                  </div>
-                  <h3 className="text-xl font-bold text-slate-800 mb-3 font-heading leading-tight">{post.title}</h3>
-                  <p className="text-slate-600 font-body text-sm leading-relaxed mb-6 flex-grow">{post.summary}</p>
-                  <button className="w-full py-3 bg-sky-50 text-sky-600 font-heading font-bold rounded-2xl hover:bg-sky-100 transition-colors flex items-center justify-center gap-2 group">
-                    Leer mas
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </button>
-                </div>
-              </motion.article>
-            ))}
-          </div>
-        )}
       </div>
     </section>
   );
 };
+export default BlogSection;

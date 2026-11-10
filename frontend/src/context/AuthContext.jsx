@@ -8,12 +8,11 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Al montar: restaura sesion desde storage (en real: validar token con /auth/me)
     let alive = true;
     (async () => {
       try {
         const u = await getCurrentUser();
-        if (alive) setUser(u);
+        if (alive && u) setUser(u);
       } finally {
         if (alive) setLoading(false);
       }
@@ -22,12 +21,15 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = useCallback((userData) => setUser(userData), []);
+  const register = useCallback((userData) => setUser(userData), []);
   const logout = useCallback(() => { svcLogout(); setUser(null); }, []);
 
-  const value = useMemo(
-    () => ({ user, loading, login, logout, isAuthenticated: !!user }),
-    [user, loading, login, logout]
-  );
+  const value = useMemo(() => ({
+    user, loading, login, register, logout,
+    isAuthenticated: !!user,
+    isAdmin: user?.role === 'admin',
+    isParent: user?.role === 'parent',
+  }), [user, loading, login, register, logout]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
