@@ -1,11 +1,13 @@
 ﻿const Publicacion = require('../models/Publicacion');
 const Comentario = require('../models/Comentario');
+const fs = require('fs');
+const path = require('path');
 
 // @desc    Obtener todas las publicaciones publicadas
 // @route   GET /api/publicaciones
 exports.obtenerPublicaciones = async (req, res) => {
     try {
-        const { pagina = 1, limite = 12, categoria, buscar } = req.query;
+        const { pagina = 1, limite = 50, categoria, buscar } = req.query;
         const filtro = { estado: 'publicado' };
 
         if (categoria) filtro.categoria = categoria;
@@ -87,9 +89,45 @@ exports.obtenerPublicacion = async (req, res) => {
 // @route   POST /api/publicaciones
 exports.crearPublicacion = async (req, res) => {
     try {
+        const { titulo, contenido, resumen, categoria, estado, contenidoSensible, disclaimerMedico, videoEsIA } = req.body;
+        
+        const imagenes = [];
+        if (req.files && req.files.imagenes) {
+            req.files.imagenes.forEach(file => {
+                imagenes.push({
+                    url: `/uploads/images/${file.filename}`,
+                    descripcion: ''
+                });
+            });
+        }
+        
+        let video = null;
+        if (req.files && req.files.video && req.files.video[0]) {
+            video = `/uploads/videos/${req.files.video[0].filename}`;
+        }
+
+        if (imagenes.length === 0 && req.body.imagenesUrl) {
+            try {
+                const urls = JSON.parse(req.body.imagenesUrl);
+                urls.forEach(url => imagenes.push({ url, descripcion: '' }));
+            } catch (e) {}
+        }
+        if (!video && req.body.videoUrl) {
+            video = req.body.videoUrl;
+        }
+
         const publicacion = await Publicacion.create({
-            ...req.body,
-            autor: req.usuario._id
+            titulo,
+            contenido,
+            resumen: resumen || contenido.substring(0, 200),
+            categoria,
+            estado: estado || 'borrador',
+            autor: req.usuario._id,
+            imagenes,
+            video,
+            contenidoSensible: contenidoSensible === 'true' || contenidoSensible === true,
+            disclaimerMedico: disclaimerMedico || null,
+            videoEsIA: videoEsIA === 'true' || videoEsIA === true
         });
 
         res.status(201).json({
@@ -106,7 +144,7 @@ exports.crearPublicacion = async (req, res) => {
     }
 };
 
-// @desc    Actualizar publicación (admin)
+// @desc    Actualizar publicación (admin) CON ARCHIVOS
 // @route   PUT /api/publicaciones/:id
 exports.actualizarPublicacion = async (req, res) => {
     try {
@@ -119,9 +157,46 @@ exports.actualizarPublicacion = async (req, res) => {
             });
         }
 
+        const { titulo, contenido, resumen, categoria, estado, contenidoSensible, disclaimerMedico, videoEsIA } = req.body;
+
+        // Procesar nuevas imágenes
+        const imagenes = [...(publicacion.imagenes || [])];
+        if (req.files && req.files.imagenes) {
+            req.files.imagenes.forEach(file => {
+                imagenes.push({
+                    url: `/uploads/images/${file.filename}`,
+                    descripcion: ''
+                });
+            });
+        }
+
+        // Procesar nuevo video
+        let video = publicacion.video;
+        if (req.files && req.files.video && req.files.video[0]) {
+            // Eliminar video anterior si existe
+            if (publicacion.video && publicacion.video.startsWith('/uploads/')) {
+                const oldPath = path.join(__dirname, '..', publicacion.video);
+                if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+            }
+            video = `/uploads/videos/${req.files.video[0].filename}`;
+        }
+
+        const datosActualizados = {
+            titulo: titulo || publicacion.titulo,
+            contenido: contenido || publicacion.contenido,
+            resumen: resumen || publicacion.resumen,
+            categoria: categoria || publicacion.categoria,
+            estado: estado || publicacion.estado,
+            imagenes,
+            video,
+            contenidoSensible: contenidoSensible !== undefined ? (contenidoSensible === 'true' || contenidoSensible === true) : publicacion.contenidoSensible,
+            disclaimerMedico: disclaimerMedico !== undefined ? disclaimerMedico : publicacion.disclaimerMedico,
+            videoEsIA: videoEsIA !== undefined ? (videoEsIA === 'true' || videoEsIA === true) : publicacion.videoEsIA
+        };
+
         const actualizada = await Publicacion.findByIdAndUpdate(
             req.params.id,
-            req.body,
+            datosActualizados,
             { new: true, runValidators: true }
         );
 
@@ -150,6 +225,20 @@ exports.eliminarPublicacion = async (req, res) => {
                 success: false,
                 message: 'Publicación no encontrada.'
             });
+        }
+
+        // Eliminar archivos físicos
+        if (publicacion.imagenes) {
+            publicacion.imagenes.forEach(img => {
+                if (img.url && img.url.startsWith('/uploads/')) {
+                    const filePath = path.join(__dirname, '..', img.url);
+                    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+                }
+            });
+        }
+        if (publicacion.video && publicacion.video.startsWith('/uploads/')) {
+            const videoPath = path.join(__dirname, '..', publicacion.video);
+            if (fs.existsSync(videoPath)) fs.unlinkSync(videoPath);
         }
 
         await publicacion.deleteOne();
@@ -214,6 +303,33 @@ exports.obtenerTodasAdmin = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Error al obtener publicaciones.',
+            error: error.message
+        });
+    }
+};
+
+// @desc    Obtener una publicación para editar (admin)
+// @route   GET /api/publicaciones/admin/:id
+exports.obtenerParaEditar = async (req, res) => {
+    try {
+        const publicacion = await Publicacion.findById(req.params.id)
+            .populate('autor', 'nombre apellido');
+
+        if (!publicacion) {
+            return res.status(404).json({
+                success: false,
+                message: 'Publicación no encontrada.'
+            });
+        }
+
+        res.json({
+            success: true,
+            publicacion
+        });
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: 'Error al obtener publicación.',
             error: error.message
         });
     }

@@ -4,8 +4,6 @@ const Usuario = require('../models/Usuario');
 const { proteger } = require('../middleware/auth');
 const { soloAdmin } = require('../middleware/admin');
 
-// @desc    Obtener todos los usuarios (admin)
-// @route   GET /api/usuarios
 router.get('/', proteger, soloAdmin, async (req, res) => {
     try {
         const usuarios = await Usuario.find()
@@ -26,8 +24,6 @@ router.get('/', proteger, soloAdmin, async (req, res) => {
     }
 });
 
-// @desc    Desactivar/activar usuario (admin)
-// @route   PUT /api/usuarios/:id/estado
 router.put('/:id/estado', proteger, soloAdmin, async (req, res) => {
     try {
         const usuario = await Usuario.findById(req.params.id);
@@ -51,7 +47,7 @@ router.put('/:id/estado', proteger, soloAdmin, async (req, res) => {
 
         res.json({
             success: true,
-            message: \Usuario \.\,
+            message: 'Usuario ' + (usuario.activo ? 'activado' : 'desactivado') + '.',
             usuario
         });
     } catch (error) {

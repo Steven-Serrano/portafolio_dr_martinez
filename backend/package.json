@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "dr-martinez-backend",
   "version": "1.0.0",
   "description": "Backend para portafolio médico del Dr. José Ignacio Martínez Suárez",
@@ -8,7 +8,11 @@
     "dev": "nodemon server.js",
     "seed": "node scripts/seedAdmin.js"
   },
-  "keywords": ["medico", "ortopedia", "portafolio"],
+  "keywords": [
+    "medico",
+    "ortopedia",
+    "portafolio"
+  ],
   "author": "Dr. José Ignacio Martínez Suárez",
   "license": "ISC",
   "dependencies": {
@@ -21,7 +25,7 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.0.3",
     "morgan": "^1.10.0",
-    "multer": "^1.4.5-lts.1"
+    "multer": "^1.4.5-lts.2"
   },
   "devDependencies": {
     "nodemon": "^3.0.2"
