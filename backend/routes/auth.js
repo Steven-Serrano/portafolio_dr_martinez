@@ -8,7 +8,17 @@ const {
 const { proteger } = require('../middleware/auth');
 
 router.post('/registro', registrar);
+router.post('/register', registrar); // Alias para el frontend
+
 router.post('/login', login);
+
+// Añadimos /me como alias de /perfil para que el frontend funcione
 router.get('/perfil', proteger, obtenerPerfil);
+router.get('/me', proteger, obtenerPerfil); 
+
+// Ruta de logout (el frontend la llama al cerrar sesión)
+router.post('/logout', (req, res) => {
+    res.json({ success: true, message: 'Sesión cerrada correctamente.' });
+});
 
 module.exports = router;

@@ -1,50 +1,53 @@
-﻿const express = require('express');
+const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const helmet = require('helmet');
 const morgan = require('morgan');
 const path = require('path');
 
-// Cargar variables de entorno
+// 1. Cargar variables de entorno
 dotenv.config();
 
-// Conectar a MongoDB
+// 2. Conectar a MongoDB
 const connectDB = require('./config/database');
 connectDB();
 
+// 3. Inicializar Express (¡app debe existir antes de usar app.use!)
 const app = express();
 
-// Middlewares de seguridad
+// 4. Middlewares de seguridad y logs
 app.use(helmet());
 app.use(morgan('dev'));
 
-// CORS
+// 5. CORS (Añadido 5173 que es el puerto por defecto de Vite/React)
+// CORS (Permisivo para desarrollo local)
 app.use(cors({
-    origin: [
-        'http://localhost:5500',
-        'http://127.0.0.1:5500',
-        'http://localhost:3000',
-        'http://127.0.0.1:3000'
-    ],
+    origin: true, // Esto acepta cualquier origen (localhost:3000, 3001, 5173, etc.)
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
-// Body parser
+// 6. Body parser
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Carpeta de uploads estática
+// 7. Carpeta de uploads estática
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Rutas API
+// 8. Middleware adaptador ES->EN para el frontend
+// (Debe ir después de express.json() para que pueda leer/modificar el body si fuera necesario, 
+// y antes de las rutas para interceptar las respuestas)
+app.use(require('./middleware/normalizarRespuesta'));
+
+// 9. Rutas API
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/usuarios', require('./routes/usuarios'));
 app.use('/api/publicaciones', require('./routes/publicaciones'));
 app.use('/api/comentarios', require('./routes/comentarios'));
+app.use('/api/contacto', require('./routes/contacto'));
 
-// Ruta de salud
+// 10. Ruta de salud
 app.get('/api/health', (req, res) => {
     res.json({
         success: true,
@@ -53,7 +56,7 @@ app.get('/api/health', (req, res) => {
     });
 });
 
-// Ruta raíz
+// 11. Ruta raíz
 app.get('/', (req, res) => {
     res.json({
         message: 'API del Dr. José Ignacio Martínez Suárez',
@@ -62,7 +65,7 @@ app.get('/', (req, res) => {
     });
 });
 
-// Manejo de rutas no encontradas
+// 12. Manejo de rutas no encontradas (404)
 app.use((req, res) => {
     res.status(404).json({
         success: false,
@@ -70,7 +73,7 @@ app.use((req, res) => {
     });
 });
 
-// Manejo de errores global
+// 13. Manejo de errores global
 app.use((err, req, res, next) => {
     console.error(err.stack);
     res.status(err.status || 500).json({
@@ -79,7 +82,12 @@ app.use((err, req, res, next) => {
     });
 });
 
-const PORT = process.env.PORT || 3000;
+// 14. Iniciar servidor
+// Nota: Tu frontend usa el puerto 3000 para Vite en el .env.local que generamos.
+// Si quieres que el backend use el 3000, debes cambiar el puerto del frontend en vite.config.js a 5173.
+// Por ahora, dejamos el backend en 5000 para evitar conflictos, o 3000 si cerraste el frontend.
+// Vamos a usar 5000 para el backend para que no choque con Vite.
+const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
     console.log(`🚀 Servidor corriendo en puerto ${PORT}`);

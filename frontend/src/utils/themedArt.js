@@ -1,0 +1,34 @@
+const INK = '#27313F';
+const G = {
+  sky:['#BAE6FD','#38BDF8'], mint:['#A7F3D0','#34D399'], coral:['#FECDD3','#FB7185'],
+  sun:['#FDE68A','#FBBF24'], grape:['#DDD6FE','#A78BFA'], deep:['#7DD3FC','#0284C7'],
+};
+function frame(grad, inner){
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">'+
+  '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+grad[0]+'"/><stop offset="1" stop-color="'+grad[1]+'"/></linearGradient></defs>'+
+  '<rect width="400" height="400" fill="url(#bg)"/>'+
+  '<circle cx="332" cy="66" r="48" fill="#fff" opacity="0.16"/><circle cx="58" cy="342" r="34" fill="#fff" opacity="0.14"/>'+
+  '<path d="M312 318 l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2 z" fill="#FCD34D" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/>'+
+  '<path d="M40 70 l10 -16 10 16 10 -16 10 16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>'+inner+'</svg>';
+  return 'data:image/svg+xml,'+encodeURIComponent(svg);
+}
+const M={
+  equinovaro:'<path d="M150 252 q-22 -8 -12 -42 q10 -32 52 -36 q42 -4 62 22 q14 20 -2 42 q-12 16 -44 18 q-42 2 -62 -4 z" fill="#fff" stroke="'+INK+'" stroke-width="7" stroke-linejoin="round"/><circle cx="232" cy="180" r="7" fill="#fff" stroke="'+INK+'" stroke-width="4"/><circle cx="252" cy="186" r="6" fill="#fff" stroke="'+INK+'" stroke-width="4"/><circle cx="268" cy="196" r="5" fill="#fff" stroke="'+INK+'" stroke-width="4"/><path d="M292 150 q34 32 6 74" fill="none" stroke="#0EA5E9" stroke-width="9" stroke-linecap="round"/><path d="M298 224 l-2 -24 18 9 z" fill="#0EA5E9"/>',
+  yesado:'<rect x="166" y="96" width="64" height="150" rx="28" fill="#fff" stroke="'+INK+'" stroke-width="7"/><rect x="166" y="126" width="64" height="13" fill="#7DD3FC"/><rect x="166" y="162" width="64" height="13" fill="#7DD3FC"/><rect x="166" y="198" width="64" height="13" fill="#7DD3FC"/><ellipse cx="216" cy="252" rx="50" ry="26" fill="#fff" stroke="'+INK+'" stroke-width="7"/><circle cx="250" cy="246" r="6" fill="#fff" stroke="'+INK+'" stroke-width="4"/><circle cx="262" cy="254" r="5" fill="#fff" stroke="'+INK+'" stroke-width="4"/>',
+  tenotomia:'<ellipse cx="200" cy="222" rx="62" ry="42" fill="#fff" stroke="'+INK+'" stroke-width="7"/><circle cx="236" cy="186" r="7" fill="#fff" stroke="'+INK+'" stroke-width="4"/><circle cx="252" cy="196" r="6" fill="#fff" stroke="'+INK+'" stroke-width="4"/><rect x="232" y="232" width="64" height="22" rx="11" fill="#FECDD3" stroke="'+INK+'" stroke-width="5" transform="rotate(38 264 243)"/><circle cx="252" cy="240" r="2.4" fill="'+INK+'"/><circle cx="264" cy="248" r="2.4" fill="'+INK+'"/><circle cx="276" cy="256" r="2.4" fill="'+INK+'"/>',
+  ferula:'<path d="M140 232 q0 -32 42 -36 l72 -2 q32 0 38 26 l2 14 q0 12 -14 12 l-124 0 q-16 0 -16 -14 z" fill="#fff" stroke="'+INK+'" stroke-width="7" stroke-linejoin="round"/><rect x="252" y="150" width="20" height="92" rx="8" fill="#7DD3FC" stroke="'+INK+'" stroke-width="6"/><circle cx="262" cy="150" r="13" fill="#FBBF24" stroke="'+INK+'" stroke-width="6"/><rect x="172" y="206" width="62" height="14" rx="7" fill="#FB7185" stroke="'+INK+'" stroke-width="4"/>',
+  fractura:'<rect x="120" y="186" width="160" height="30" rx="15" fill="#fff" stroke="'+INK+'" stroke-width="7"/><circle cx="120" cy="182" r="22" fill="#fff" stroke="'+INK+'" stroke-width="7"/><circle cx="120" cy="220" r="22" fill="#fff" stroke="'+INK+'" stroke-width="7"/><circle cx="280" cy="182" r="22" fill="#fff" stroke="'+INK+'" stroke-width="7"/><circle cx="280" cy="220" r="22" fill="#fff" stroke="'+INK+'" stroke-width="7"/><rect x="150" y="172" width="100" height="58" rx="12" fill="#7DD3FC" opacity="0.55" stroke="'+INK+'" stroke-width="5"/><path d="M158 176 l22 22 -18 16 24 22" fill="none" stroke="#F43F5E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>',
+  mochila:'<rect x="180" y="120" width="42" height="42" rx="6" fill="#FB7185" stroke="'+INK+'" stroke-width="5"/><path d="M166 152 q-12 -42 22 -42 M234 152 q12 -42 -22 -42" fill="none" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/><rect x="140" y="150" width="120" height="142" rx="34" fill="#fff" stroke="'+INK+'" stroke-width="7"/><path d="M140 196 q60 -30 120 0" fill="none" stroke="'+INK+'" stroke-width="7"/><rect x="166" y="222" width="68" height="50" rx="14" fill="#FDE68A" stroke="'+INK+'" stroke-width="6"/>',
+  video:'<path d="M96 182 q-14 26 0 52 M80 166 q-24 42 0 84" fill="none" stroke="#34D399" stroke-width="6" stroke-linecap="round"/><rect x="150" y="136" width="42" height="26" rx="6" fill="#fff" stroke="'+INK+'" stroke-width="6"/><rect x="120" y="162" width="122" height="92" rx="18" fill="#fff" stroke="'+INK+'" stroke-width="7"/><circle cx="272" cy="208" r="28" fill="#7DD3FC" stroke="'+INK+'" stroke-width="7"/><circle cx="272" cy="208" r="11" fill="#fff"/><path d="M150 254 l-22 42 M212 254 l22 42 M181 254 l0 42" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>',
+  galeria:'<rect x="150" y="120" width="120" height="100" rx="14" fill="#FDE68A" stroke="'+INK+'" stroke-width="7" transform="rotate(-8 210 170)"/><rect x="172" y="162" width="132" height="112" rx="14" fill="#fff" stroke="'+INK+'" stroke-width="7"/><circle cx="206" cy="198" r="12" fill="#FBBF24"/><path d="M182 256 l30 -36 24 26 20 -24 28 34 z" fill="#34D399" stroke="'+INK+'" stroke-width="4" stroke-linejoin="round"/>',
+  doctorKid:'<g fill="#fff" stroke="'+INK+'" stroke-width="6" stroke-linejoin="round"><circle cx="150" cy="120" r="34"/><path d="M112 168 q38 -16 76 0 l10 110 q-48 18 -96 0 z"/><circle cx="252" cy="150" r="26"/><path d="M226 182 q26 -12 52 0 l6 78 q-32 14 -64 0 z"/></g><path d="M150 154 q10 10 22 4" fill="none" stroke="'+INK+'" stroke-width="5" stroke-linecap="round"/><path d="M150 162 l-6 18 M150 162 l6 18" stroke="#0EA5E9" stroke-width="4" stroke-linecap="round"/><circle cx="144" cy="186" r="4" fill="#0EA5E9"/><circle cx="156" cy="186" r="4" fill="#0EA5E9"/><path d="M252 176 q8 8 16 2" fill="none" stroke="'+INK+'" stroke-width="4" stroke-linecap="round"/>',
+  stethoscope:'<path d="M150 120 q-10 60 20 80 q30 20 60 -4" fill="none" stroke="'+INK+'" stroke-width="8" stroke-linecap="round"/><circle cx="230" cy="196" r="16" fill="#7DD3FC" stroke="'+INK+'" stroke-width="6"/><circle cx="230" cy="196" r="6" fill="#fff"/><circle cx="150" cy="118" r="8" fill="'+INK+'"/><circle cx="170" cy="118" r="8" fill="'+INK+'"/>',
+};
+export const art={
+  equinovaro:()=>frame(G.sky,M.equinovaro), yesado:()=>frame(G.sky,M.yesado),
+  tenotomia:()=>frame(G.coral,M.tenotomia), ferula:()=>frame(G.mint,M.ferula),
+  fractura:()=>frame(G.sun,M.fractura), mochila:()=>frame(G.grape,M.mochila),
+  video:()=>frame(G.mint,M.video), galeria:()=>frame(G.coral,M.galeria),
+  doctorKid:()=>frame(G.deep,M.doctorKid), stethoscope:()=>frame(G.sky,M.stethoscope),
+};
+export default art;

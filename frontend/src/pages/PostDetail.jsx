@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { motion, useScroll, useSpring, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Clock, Tag, Cake, Calendar, User, Quote, AlertCircle, RefreshCw, Sparkles, BookOpen, Video, GalleryVerticalEnd, FileText as FileIcon, X } from 'lucide-react';
+import { ArrowLeft, Clock, Tag, Cake, Calendar, User, Quote, AlertCircle, RefreshCw, Sparkles, BookOpen, Video, GalleryVerticalEnd, FileText as FileIcon, X, MessageCircle } from 'lucide-react';
 import { Badge } from '../components/ui/Badge';
 import { LikeButton } from '../components/ui/LikeButton';
 import { LoginGateModal } from '../components/ui/LoginGateModal';
@@ -9,21 +9,21 @@ import { CommentsSection } from '../components/CommentsSection';
 import { useCommunity } from '../hooks/useCommunity';
 import { useAuth } from '../context/AuthContext';
 import { getPosts, getPostBySlug } from '../services/postService';
-import { formatDate } from '../utils/format';
+import { formatDate, pluralize } from '../utils/format';
 
 function Progress() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
   return (
-    <div className="sticky top-[72px] z-40 -mt-[72px] pt-[72px] pointer-events-none" aria-hidden="true">
-      <motion.div style={{ scaleX }} className="h-1 origin-left bg-gradient-to-r from-sky-400 via-mint-400 to-grape-400 rounded-full" />
+    <div className="fixed top-0 left-0 right-0 z-[60] h-1.5 bg-sand/60" aria-hidden="true">
+      <motion.div style={{ scaleX }} className="h-full origin-left bg-gradient-to-r from-sky-400 via-mint-400 to-grape-400" />
     </div>
   );
 }
 function embedUrl(post) {
   const u = post.videoUrl || '';
-  if (post.videoProveedor === 'youtube') { const m = u.match(/(?:youtu\.be\/|watch\?v=|embed\/)([\w-]{11})/); return m ? `https://www.youtube.com/embed/${m[1]}` : u; }
-  if (post.videoProveedor === 'vimeo') { const m = u.match(/vimeo\.com\/(\d+)/); return m ? `https://player.vimeo.com/video/${m[1]}` : u; }
+  if (post.videoProveedor === 'youtube') { const m = u.match(/(?:youtu\.be\/|watch\?v=|embed\/)([\w-]{11})/); return m ? 'https://www.youtube.com/embed/' + m[1] : u; }
+  if (post.videoProveedor === 'vimeo') { const m = u.match(/vimeo\.com\/(\d+)/); return m ? 'https://player.vimeo.com/video/' + m[1] : u; }
   return u;
 }
 
@@ -39,8 +39,6 @@ export const PostDetail = () => {
   const [gate, setGate] = useState({ open: false, reason: 'like' });
   const topRef = useRef(null);
 
-  // id numerico estable para comunidad: usamos el slug como clave (el service
-  // mock indexa por id; mapeamos slug->id via el post cargado abajo).
   const community = useCommunity(post ? post.id : null);
 
   useEffect(() => {
@@ -60,12 +58,8 @@ export const PostDetail = () => {
   }, [slug]);
   useEffect(() => { if (!loading && post && topRef.current) topRef.current.scrollIntoView({ block: 'start' }); }, [loading, post]);
 
-  // Gate: si el hook pide autenticacion, abrimos el modal con el motivo.
-  useEffect(() => { if (community.authRequired) { setGate({ open: true, reason: community._lastReason || 'like' }); } }, [community.authRequired]);
-
-  const openGate = (reason) => { community.clearAuthRequired(); setGate({ open: true, reason }); };
+  const openGate = (reason) => setGate({ open: true, reason });
   const closeGate = () => { setGate((g) => ({ ...g, open: false })); community.clearAuthRequired(); };
-
   const volver = () => navigate('/blog');
 
   if (loading) return (
@@ -88,6 +82,7 @@ export const PostDetail = () => {
   const [lead, ...resto] = parrafos;
   const Icon = post.tipo === 'video' ? Video : post.tipo === 'galeria' ? GalleryVerticalEnd : FileIcon;
   const meta = { slug: post.slug, titulo: post.titulo };
+  const nCom = community.comments.reduce((a, c) => a + 1 + (c.replies ? c.replies.length : 0), 0);
 
   return (
     <article ref={topRef} className="min-h-screen bg-cream pb-20">
@@ -132,8 +127,9 @@ export const PostDetail = () => {
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               {(post.galeria || []).map((g, i) => (
                 <motion.button key={i} onClick={() => setLightbox(g)} whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-                  className="relative rounded-2xl overflow-hidden shadow-clay-sm border-2 border-white aspect-square">
-                  <img src={g} alt={`Foto ${i + 1}`} className="w-full h-full object-cover" loading="lazy" />
+                  className="relative rounded-2xl overflow-hidden shadow-clay-sm border-2 border-white aspect-square bg-paper">
+                  <img src={g} alt={'Paso ' + (i + 1)} className="w-full h-full object-cover" loading="lazy" />
+                  <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-ink/80 text-white text-[10px] font-heading font-bold">Paso {i + 1}</span>
                 </motion.button>
               ))}
             </div>
@@ -157,14 +153,13 @@ export const PostDetail = () => {
           </>
         )}
 
-        {/* ---- ACCIONES DE COMUNIDAD (reales) ---- */}
         <div className="mt-10 flex flex-wrap items-center gap-3">
           <LikeButton liked={community.liked} count={community.likeCount} loading={community.loading}
             onToggle={() => { if (!user) { openGate('like'); return; } community.onToggleLike(); }} />
-          <Link to="#comentarios" onClick={(e) => { e.preventDefault(); document.getElementById('comentarios')?.scrollIntoView({ behavior: 'smooth' }); }}
+          <button onClick={() => document.getElementById('comentarios')?.scrollIntoView({ behavior: 'smooth' })}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-white border-2 border-sky-200 text-sky-600 font-heading font-bold shadow-clay-sm hover:shadow-clay hover:bg-sky-50 transition-all">
-            <BookOpen className="w-5 h-5" /> {community.comments.length ? `${community.comments.reduce((a,c)=>a+1+(c.replies?c.replies.length:0),0)} comentarios` : 'Comentar'}
-          </Link>
+            <MessageCircle className="w-5 h-5" /> {nCom} {pluralize(nCom, 'comentario', 'comentarios')}
+          </button>
         </div>
 
         <div className="mt-8 clay rounded-3xl p-6 flex items-center gap-4 border-2 border-white">
@@ -172,7 +167,6 @@ export const PostDetail = () => {
           <div><p className="font-heading font-bold text-ink">Escrito por el {post.autor}</p><p className="font-body text-sm text-ink-mute">Ortopedista y Traumatólogo · Especialista en Ortopedia Infantil · Barranquilla, Colombia</p></div>
         </div>
 
-        {/* ---- HILO DE COMENTARIOS ---- */}
         <div id="comentarios" className="scroll-mt-28">
           <CommentsSection
             comments={community.comments} loading={community.loading} error={community.error} submitting={community.submitting}
@@ -190,7 +184,7 @@ export const PostDetail = () => {
             <div className="grid sm:grid-cols-2 gap-6">
               {relacionados.map((r) => (
                 <Link key={r.id} to={'/blog/' + r.slug} className="group clay rounded-3xl overflow-hidden border-2 border-white shadow-clay-sm hover:shadow-clay transition-all flex gap-4 p-3">
-                  <img src={r.imagen} alt={r.titulo} className="w-24 h-24 rounded-2xl object-cover shrink-0 transition-transform duration-500 group-hover:scale-105" loading="lazy" />
+                  <img src={r.imagen} alt={r.titulo} className="w-24 h-24 rounded-2xl object-cover shrink-0 transition-transform duration-500 group-hover:scale-105 bg-paper" loading="lazy" />
                   <div className="min-w-0 py-1">
                     <span className="inline-flex items-center gap-1 text-[11px] font-heading font-bold text-sky-600 mb-1"><Tag className="w-3 h-3" /> {r.categoria}</span>
                     <h3 className="font-heading font-bold text-ink leading-snug line-clamp-2 group-hover:text-sky-600 transition-colors">{r.titulo}</h3>
@@ -205,14 +199,15 @@ export const PostDetail = () => {
 
       <AnimatePresence>
         {lightbox && (
-          <>
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 bg-ink/80 backdrop-blur-sm" onClick={() => setLightbox(null)} />
-            <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}
-              className="fixed z-50 inset-4 md:inset-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:max-w-3xl md:w-full">
-              <img src={lightbox} alt="Vista ampliada" className="w-full max-h-[80vh] object-contain rounded-3xl border-4 border-white shadow-clay-lg" />
-              <button onClick={() => setLightbox(null)} className="absolute top-3 right-3 grid place-items-center w-10 h-10 rounded-xl bg-white/90 text-ink shadow-clay"><X className="w-5 h-5" /></button>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[70] bg-ink/85 backdrop-blur-md flex items-center justify-center p-4" onClick={() => setLightbox(null)}>
+            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 26 }}
+              className="relative max-w-3xl w-full" onClick={(e) => e.stopPropagation()}>
+              <img src={lightbox} alt="Vista ampliada" className="w-full max-h-[82vh] object-contain rounded-3xl border-4 border-white shadow-clay-lg bg-paper" />
+              <button onClick={() => setLightbox(null)} aria-label="Cerrar" className="absolute -top-4 -right-4 grid place-items-center w-11 h-11 rounded-2xl bg-white text-ink shadow-clay hover:bg-coral-100 hover:text-coral-500 transition-colors"><X className="w-5 h-5" /></button>
             </motion.div>
-          </>
+          </motion.div>
         )}
       </AnimatePresence>
     </article>

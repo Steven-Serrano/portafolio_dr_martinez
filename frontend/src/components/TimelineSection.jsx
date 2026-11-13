@@ -114,7 +114,7 @@ export const TimelineSection = () => {
           eyebrowTone="grape"
           title="Una carrera construida"
           highlight="hito a hito"
-          subtitle="Del pregrado en Barranquilla a la subespecialidad en Brasil, el fellowship en trauma en Bogota y mas de 15 anos de ejercicio pediatrico. Filtra por categoria para recorrer el camino."
+          subtitle="Del pregrado en Barranquilla a la subespecialidad en Brasil, el fellowship en trauma en Bogota y mas de 15 años de ejercicio pediatrico. Filtra por categoria para recorrer el camino."
         />
 
         {/* Filtros */}

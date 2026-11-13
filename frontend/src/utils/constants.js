@@ -33,9 +33,9 @@ export const BLOG_CATEGORIES = [
 
 export const AGE_RANGES = [
   'Todas las edades',
-  '0-2 anos',
-  '3-6 anos',
-  '7-12 anos',
+  '0-2 años',
+  '3-6 años',
+  '7-12 años',
   'Adolescente',
 ];
 

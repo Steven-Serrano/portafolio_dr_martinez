@@ -70,7 +70,7 @@ export const TRAYECTORIA = {
 
   publicaciones: [
     { titulo: 'Artroplastia Total de Cadera en la Osteonecrosis de la Cabeza Femoral', tipo: 'Congreso', fuente: '38 Congreso Braseno de Ortopedia y Traumatologia - Fortaleza, Ceara', anio: 2006, orden: 2006.11, estado: 'publicado' },
-    { titulo: 'Avaliacao Pre-participacao em Individuos que Realizam Exercicios de Contra-Resistencia de 15-60 Anos', tipo: 'Monografia', fuente: 'Curso de Posgraduacion en Medicina del Deporte - Universidad Veiga de Almeida, Rio de Janeiro', anio: 2007, orden: 2007.10, estado: 'publicado' },
+    { titulo: 'Avaliacao Pre-participacao em Individuos que Realizam Exercicios de Contra-Resistencia de 15-60 Años', tipo: 'Monografia', fuente: 'Curso de Posgraduacion en Medicina del Deporte - Universidad Veiga de Almeida, Rio de Janeiro', anio: 2007, orden: 2007.10, estado: 'publicado' },
     { titulo: 'Evaluacion de los Sistemas Cuadriceps-Patelotibial y Triceps-Calcaneo-Plantar en la Infancia y Adolescencia', tipo: 'Fellowship', fuente: 'Ortopedia y Traumatologia Infantil - UFRJ, Rio de Janeiro', anio: 2008, orden: 2008.1, estado: 'publicado' },
     { titulo: 'Tecnica MIO en fracturas de la diafisis femoral manejadas con Clavo Endomedular Lateral (LFN) no fresado', tipo: 'Congreso', fuente: '64 Congreso Nacional SCCOT - Cartagena, Colombia', anio: 2019, orden: 2019.5, estado: 'publicado' },
     { titulo: 'Tecnica MIO en fracturas de tibia distal manejadas con clavo endomedular multibloqueado no fresado', tipo: 'Congreso', fuente: '64 Congreso Nacional SCCOT - Cartagena, Colombia', anio: 2019, orden: 2019.5, estado: 'publicado' },

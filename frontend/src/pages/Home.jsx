@@ -5,6 +5,7 @@ import { SpecialtiesBento } from '../components/SpecialtiesBento';
 import { AboutSection } from '../components/AboutSection';
 import { TimelineSection } from '../components/TimelineSection';
 import { BlogSection } from '../components/BlogSection';
+import { ContactSection } from '../components/ContactSection';
 import { Marquee } from '../components/ui/Marquee';
 import { DOCTOR } from '../data/doctor';
 
@@ -13,7 +14,7 @@ const marqueeItems = [
   ...DOCTOR.sociedades.map((s) => s.siglas),
   'AO Foundation · Faculty',
   'Formado en la UFRJ · Brasil',
-  'Mágister en Educación Médica',
+  'Magíster en Educación Médica',
   'Más de 15 años de experiencia',
 ];
 
@@ -34,6 +35,7 @@ export const Home = () => {
       <AboutSection />
       <TimelineSection />
       <BlogSection />
+      <ContactSection />
     </>
   );
 };

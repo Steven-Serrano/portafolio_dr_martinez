@@ -96,7 +96,7 @@ export const DOCTOR = {
 
   investigaciones: [
     { titulo: 'Artroplastia Total de Cadera en la Osteonecrosis de la Cabeza Femoral', tipo: 'Congreso', fuente: '38º Congreso Brasileño de Ortopedia y Traumatologia · Fortaleza, Ceará', anio: 2006, estado: 'publicado' },
-    { titulo: 'Evaluación pré-participação em indivíduos que realizam exercícios de contra-resistência de 15–60 anos', tipo: 'Monografía', fuente: 'Curso de Postgraduación en Medicina del Deporte · Universidad Veiga de Almeida, Río de Janeiro', anio: 2007, estado: 'publicado' },
+    { titulo: 'Evaluación pré-participação em indivíduos que realizam exercícios de contra-resistência de 15–60 años', tipo: 'Monografía', fuente: 'Curso de Postgraduación en Medicina del Deporte · Universidad Veiga de Almeida, Río de Janeiro', anio: 2007, estado: 'publicado' },
     { titulo: 'Evaluación de los sistemas cuádriceps-patelotibial y tricips-calcáneo-plantar en la infancia y adolescencia', tipo: 'Fellowship', fuente: 'Ortopedia y Traumatología Infantil · UFRJ, Río de Janeiro', anio: 2008, estado: 'publicado' },
     { titulo: 'Técnica MIO en fracturas de la diáfisis femoral manejadas con clavo endomedular lateral (LFN) no fresado', tipo: 'Congreso', fuente: '64º Congreso Nacional SCCOT · Cartagena, Colombia', anio: 2019, estado: 'publicado' },
     { titulo: 'Técnica MIO en fracturas de tibia distal manejadas con clavo endomedular multibloqueado no fresado', tipo: 'Congreso', fuente: '64º Congreso Nacional SCCOT · Cartagena, Colombia', anio: 2019, estado: 'publicado' },
