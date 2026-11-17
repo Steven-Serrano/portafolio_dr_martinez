@@ -1,0 +1,9 @@
+import api from './api';
+import { ENV } from '../config/env';
+let MOCK = [];
+export async function getTestimoniosPublicos() { if (ENV.USE_MOCK) return { success: true, data: MOCK.filter((t) => t.aprobado && t.consentimiento) }; try { const r = await api.get('/testimonios'); return { success: true, data: r.data.items || [] }; } catch (e) { return { success: false, error: e.message }; } }
+export async function getTestimoniosAdmin() { if (ENV.USE_MOCK) return { success: true, data: MOCK.slice() }; try { const r = await api.get('/testimonios/todos'); return { success: true, data: r.data.items || [] }; } catch (e) { return { success: false, error: e.message }; } }
+export async function createTestimonio(p) { if (ENV.USE_MOCK) { MOCK.unshift(Object.assign({ _id: 't-' + Date.now() }, p)); return { success: true }; } try { await api.post('/testimonios', p); return { success: true }; } catch (e) { return { success: false, error: e.message }; } }
+export async function updateTestimonio(id, p) { if (ENV.USE_MOCK) { MOCK = MOCK.map((t) => t._id === id ? Object.assign({}, t, p) : t); return { success: true }; } try { await api.put('/testimonios/' + id, p); return { success: true }; } catch (e) { return { success: false, error: e.message }; } }
+export async function toggleAprobarTestimonio(id) { if (ENV.USE_MOCK) { MOCK = MOCK.map((t) => t._id === id ? Object.assign({}, t, { aprobado: !t.aprobado }) : t); return { success: true }; } try { await api.patch('/testimonios/' + id + '/aprobar'); return { success: true }; } catch (e) { return { success: false, error: e.message }; } }
+export async function deleteTestimonio(id) { if (ENV.USE_MOCK) { MOCK = MOCK.filter((t) => t._id !== id); return { success: true }; } try { await api.delete('/testimonios/' + id); return { success: true }; } catch (e) { return { success: false, error: e.message }; } }

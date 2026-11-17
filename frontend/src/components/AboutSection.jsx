@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import doctorImages from '../assets/doctorImages';
 import { Trophy, GraduationCap, Globe, Users, Newspaper, Stethoscope, ArrowDown, Quote } from 'lucide-react';
 import { Badge } from './ui/Badge';
 import { Button } from './ui/Button';
@@ -41,7 +42,7 @@ export const AboutSection = () => {
           <motion.div initial={{opacity:0,x:-40,rotate:-4}} whileInView={{opacity:1,x:0,rotate:-2}} viewport={{once:true,margin:'-60px'}}
             transition={{type:'spring',stiffness:90,damping:16}} whileHover={{rotate:0,scale:1.02}} className="lg:col-span-5 relative mx-auto w-full max-w-sm">
             <div className="clay p-4 pb-16 rounded-[2rem] shadow-clay-lg border-4 border-white">
-              <img src={art.stethoscope()} alt="Retrato ilustrado del Dr. José Ignacio Martínez Suárez" className="w-full rounded-[1.4rem] object-cover aspect-[4/5]" loading="lazy"/>
+              <img src={doctorImages.sobreMiFormal} alt="Retrato ilustrado del Dr. José Ignacio Martínez Suárez" className="w-full rounded-[1.4rem] object-cover aspect-[4/5]" loading="lazy"/>
               <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-28 h-7 bg-sun-200/80 rotate-[-4deg] rounded-sm shadow-clay-sm backdrop-blur-[1px] border border-sun-300/60" aria-hidden="true"/>
               <p className="absolute bottom-4 left-0 right-0 text-center font-heading font-bold text-ink text-sm">Dr. José Ignacio Martínez S.</p>
             </div>

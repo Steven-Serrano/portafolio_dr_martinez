@@ -1,4 +1,6 @@
 import { motion } from 'framer-motion';
+import { cn } from '../utils/cn';
+import doctorImages from '../assets/doctorImages';
 import { Footprints, Bone, Shield, Activity, HeartPulse, Stethoscope, Dumbbell, Sparkles } from 'lucide-react';
 import { TiltCard } from './ui/TiltCard';
 import { SectionTitle } from './ui/SectionTitle';

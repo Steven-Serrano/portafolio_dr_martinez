@@ -84,6 +84,13 @@ exports.login = async (req, res) => {
             });
         }
 
+        if (usuario.baneado) {
+            return res.status(401).json({
+                success: false,
+                message: 'Cuenta suspendida por el administrador.'
+            });
+        }
+
         const passwordCorrecta = await usuario.compararPassword(password);
 
         if (!passwordCorrecta) {

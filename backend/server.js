@@ -16,7 +16,9 @@ connectDB();
 const app = express();
 
 // 4. Middlewares de seguridad y logs
-app.use(helmet());
+app.use(helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' }
+}));
 app.use(morgan('dev'));
 
 // 5. CORS (Añadido 5173 que es el puerto por defecto de Vite/React)
@@ -24,21 +26,17 @@ app.use(morgan('dev'));
 app.use(cors({
     origin: true, // Esto acepta cualquier origen (localhost:3000, 3001, 5173, etc.)
     credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    methods: ['PATCH', 'GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
 // 6. Body parser
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
 // 7. Carpeta de uploads estática
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// 8. Middleware adaptador ES->EN para el frontend
-// (Debe ir después de express.json() para que pueda leer/modificar el body si fuera necesario, 
-// y antes de las rutas para interceptar las respuestas)
-app.use(require('./middleware/normalizarRespuesta'));
 
 // 9. Rutas API
 app.use('/api/auth', require('./routes/auth'));
@@ -46,6 +44,9 @@ app.use('/api/usuarios', require('./routes/usuarios'));
 app.use('/api/publicaciones', require('./routes/publicaciones'));
 app.use('/api/comentarios', require('./routes/comentarios'));
 app.use('/api/contacto', require('./routes/contacto'));
+app.use('/api/testimonios', require('./routes/testimonios'));
+app.use('/api/uploads', require('./routes/uploads'));
+app.use('/api/admin', require('./routes/admin'));
 
 // 10. Ruta de salud
 app.get('/api/health', (req, res) => {

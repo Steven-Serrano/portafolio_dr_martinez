@@ -37,6 +37,15 @@ const usuarioSchema = new mongoose.Schema({
         type: Boolean,
         default: true
     },
+    baneado: {
+        type: Boolean,
+        default: false
+    },
+    infracciones: [{
+        motivo: { type: String, required: true },
+        fecha: { type: Date, default: Date.now },
+        por: { type: mongoose.Schema.Types.ObjectId, ref: 'Usuario' }
+    }],
     avatar: {
         type: String,
         default: null
@@ -49,7 +58,6 @@ const usuarioSchema = new mongoose.Schema({
     timestamps: true
 });
 
-// Encriptar contraseña antes de guardar
 usuarioSchema.pre('save', async function(next) {
     if (!this.isModified('password')) return next();
     const salt = await bcrypt.genSalt(10);
@@ -57,12 +65,10 @@ usuarioSchema.pre('save', async function(next) {
     next();
 });
 
-// Método para comparar contraseñas
 usuarioSchema.methods.compararPassword = async function(passwordIngresado) {
     return await bcrypt.compare(passwordIngresado, this.password);
 };
 
-// No devolver password en JSON
 usuarioSchema.methods.toJSON = function() {
     const obj = this.toObject();
     delete obj.password;

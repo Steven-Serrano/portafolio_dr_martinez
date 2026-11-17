@@ -108,9 +108,6 @@ export const Login = () => {
           <h1 className="font-display text-2xl font-bold text-ink mb-1">
             {mode === 'login' ? 'Acceso médico y de familias' : 'Registro de papito / mamá'}
           </h1>
-          <p className="text-sm text-ink-mute font-body mb-6">
-            {mode === 'login' ? 'Demo doctor: admin@drmartinez.com / admin123' : 'Tus datos solo se usan para la comunidad.'}
-          </p>
 
           <AnimatePresence mode="wait">
             {(error || ok) && (

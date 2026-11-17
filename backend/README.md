@@ -35,7 +35,7 @@ npm run seed
 \\\
 
 Credenciales admin por defecto:
-- Email: \dmin@drmartinez.com\
+- Email: \admin@drmartinez.com\
 - Password: \72231948\
 
 ⚠️ **CAMBIA LA CONTRASEÑA INMEDIATAMENTE**

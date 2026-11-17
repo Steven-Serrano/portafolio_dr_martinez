@@ -36,12 +36,29 @@ const publicacionSchema = new mongoose.Schema({
         type: Boolean,
         default: false
     },
+    videoInicio: {
+        type: Number,
+        default: 0
+    },
+    videoFin: {
+        type: Number,
+        default: 0
+    },
+    generadoIA: {
+        type: Boolean,
+        default: false
+    },
     categoria: {
         type: String,
         enum: [
+            'Equinovaro & Ponseti',
+            'Traumatología infantil',
+            'Desarrollo y marcha',
+            'Medicina del deporte',
+            'Prevención',
+            'Educación médica',
             'Ortopedia Infantil',
             'Traumatología',
-            'Prevención',
             'Educación al paciente',
             'Consejos generales',
             'Investigación',

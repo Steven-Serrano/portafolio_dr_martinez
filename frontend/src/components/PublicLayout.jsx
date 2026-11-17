@@ -1,16 +1,19 @@
 import { Outlet, Link } from 'react-router-dom';
+import { PageTransition } from './ui/PageTransition';
 import { Phone, Mail, MapPin } from 'lucide-react';
 import { Navbar } from './Navbar';
 import { Logo } from './Logo';
-import { DOCTOR } from '../data/doctor';          // <-- FIX: fuente real de DOCTOR
-import { SOCIALS, NAV_LINKS } from '../utils/constants';
+import { WhatsAppFloat } from './WhatsAppFloat';
+import { DOCTOR } from '../data/doctor';
+import { SOCIALS, NAV_LINKS, NAV_MORE } from '../utils/constants';
 
 export const PublicLayout = () => {
   const c = DOCTOR.contacto;
   return (
     <div className="min-h-screen flex flex-col bg-cream">
       <Navbar />
-      <main className="flex-1"><Outlet /></main>
+      <main className="flex-1"><PageTransition><Outlet /></PageTransition></main>
+      <WhatsAppFloat />
       <footer className="relative bg-ink text-white/80 overflow-hidden">
         <div className="absolute inset-0 opacity-[0.06]" aria-hidden="true"
           style={{ backgroundImage: 'radial-gradient(#fff 1px, transparent 1px)', backgroundSize: '22px 22px' }} />
@@ -23,7 +26,7 @@ export const PublicLayout = () => {
             <div>
               <h4 className="font-display font-bold text-white mb-4">Contacto directo</h4>
               <ul className="space-y-3 text-sm">
-                <li><a href={`tel:+${c.telefonoRaw}`} className="flex items-center gap-3 hover:text-sky-300 transition-colors"><Phone className="w-4 h-4 text-sky-300" /> {c.telefono}</a></li>
+                <li><a href={'tel:+' + c.telefonoRaw} className="flex items-center gap-3 hover:text-sky-300 transition-colors"><Phone className="w-4 h-4 text-sky-300" /> {c.telefono}</a></li>
                 <li><a href={SOCIALS.email} className="flex items-center gap-3 hover:text-sky-300 transition-colors break-all"><Mail className="w-4 h-4 text-sky-300" /> {c.email}</a></li>
                 <li><a href={SOCIALS.maps} target="_blank" rel="noopener" className="flex items-center gap-3 hover:text-sky-300 transition-colors"><MapPin className="w-4 h-4 text-sky-300" /> {c.direccion}, {c.ciudad}</a></li>
               </ul>
@@ -31,8 +34,9 @@ export const PublicLayout = () => {
             <div>
               <h4 className="font-display font-bold text-white mb-4">Navegacion</h4>
               <ul className="grid grid-cols-2 gap-2 text-sm">
-                {NAV_LINKS.map((l) => (<li key={l.href}><a href={l.href} className="text-white/70 hover:text-sky-300 transition-colors">{l.name}</a></li>))}
+                {NAV_LINKS.concat(NAV_MORE).map((l) => (<li key={l.href}>{l.href.startsWith('/') ? <Link to={l.href} className="text-white/70 hover:text-sky-300 transition-colors">{l.name}</Link> : <Link to="/" state={{ scrollTo: l.href.slice(1) }} className="text-white/70 hover:text-sky-300 transition-colors">{l.name}</Link>}</li>))}
                 <li><Link to="/login" className="text-white/70 hover:text-sky-300 transition-colors">Acceso medico</Link></li>
+                <li><Link to="/privacidad" className="text-white/70 hover:text-sky-300 transition-colors">Privacidad</Link></li>
               </ul>
               <div className="flex gap-3 mt-6">
                 <a href={SOCIALS.whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp" className="grid place-items-center w-10 h-10 rounded-xl bg-white/10 hover:bg-mint-500 transition-colors"><Phone className="w-5 h-5" /></a>

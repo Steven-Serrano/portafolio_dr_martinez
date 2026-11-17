@@ -1,61 +1,75 @@
 ﻿const express = require('express');
 const router = express.Router();
 const Usuario = require('../models/Usuario');
+const Publicacion = require('../models/Publicacion');
+const Comentario = require('../models/Comentario');
 const { proteger } = require('../middleware/auth');
-const { soloAdmin } = require('../middleware/admin');
 
+// Guard de admin definido AQUI mismo (no depende de middleware/admin.js)
+function soloAdmin(req, res, next) {
+    if (!req.usuario || req.usuario.rol !== 'admin') {
+        return res.status(403).json({
+            success: false,
+            message: 'Acceso exclusivo del administrador.'
+        });
+    }
+    next();
+}
+
+// LISTAR USUARIOS (solo admin): GET /api/usuarios
 router.get('/', proteger, soloAdmin, async (req, res) => {
     try {
-        const usuarios = await Usuario.find()
-            .select('-password')
-            .sort({ fechaRegistro: -1 });
-
-        res.json({
-            success: true,
-            total: usuarios.length,
-            usuarios
-        });
+        const usuarios = await Usuario.find().select('-password').sort({ createdAt: -1 });
+        res.json({ success: true, items: usuarios, usuarios: usuarios });
     } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: 'Error al obtener usuarios.',
-            error: error.message
-        });
+        res.status(500).json({ success: false, message: error.message });
     }
 });
 
-router.put('/:id/estado', proteger, soloAdmin, async (req, res) => {
+// MIS LIKES (ids de publicaciones): GET /api/usuarios/me/likes
+router.get('/me/likes', proteger, async (req, res) => {
     try {
-        const usuario = await Usuario.findById(req.params.id);
-
-        if (!usuario) {
-            return res.status(404).json({
-                success: false,
-                message: 'Usuario no encontrado.'
-            });
-        }
-
-        if (usuario._id.toString() === req.usuario._id.toString()) {
-            return res.status(400).json({
-                success: false,
-                message: 'No puedes desactivar tu propia cuenta.'
-            });
-        }
-
-        usuario.activo = !usuario.activo;
-        await usuario.save();
-
+        const pubs = await Publicacion.find({ likes: req.usuario._id }).select('_id');
         res.json({
             success: true,
-            message: 'Usuario ' + (usuario.activo ? 'activado' : 'desactivado') + '.',
-            usuario
+            ids: pubs.map(function (p) { return String(p._id); })
         });
     } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: 'Error al actualizar usuario.',
-            error: error.message
-        });
+        res.status(500).json({ success: false, message: error.message });
+    }
+});
+
+// MIS COMENTARIOS: GET /api/usuarios/me/comments
+router.get('/me/comments', proteger, async (req, res) => {
+    try {
+        const comentarios = await Comentario.find({ usuario: req.usuario._id })
+            .populate('publicacion', 'titulo slug')
+            .sort({ createdAt: -1 });
+        res.json({ success: true, comentarios: comentarios });
+    } catch (error) {
+        res.status(500).json({ success: false, message: error.message });
+    }
+});
+
+// MI PERFIL: GET /api/usuarios/me
+router.get('/me', proteger, async (req, res) => {
+    try {
+        const usuario = await Usuario.findById(req.usuario._id).select('-password');
+        if (!usuario) return res.status(404).json({ success: false, message: 'Usuario no encontrado.' });
+        res.json({ success: true, usuario: usuario });
+    } catch (error) {
+        res.status(500).json({ success: false, message: error.message });
+    }
+});
+
+// USUARIO POR ID (solo admin): GET /api/usuarios/:id
+router.get('/:id', proteger, soloAdmin, async (req, res) => {
+    try {
+        const usuario = await Usuario.findById(req.params.id).select('-password');
+        if (!usuario) return res.status(404).json({ success: false, message: 'Usuario no encontrado.' });
+        res.json({ success: true, usuario: usuario });
+    } catch (error) {
+        res.status(500).json({ success: false, message: error.message });
     }
 });
 

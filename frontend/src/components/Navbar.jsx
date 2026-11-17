@@ -1,108 +1,101 @@
-import { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useState, useEffect, useRef } from 'react';
+import doctorImages from '../assets/doctorImages';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, CalendarDays, LogIn, LayoutDashboard, User } from 'lucide-react';
+import { Menu, X, CalendarDays, LogIn, MapPin, LogOut, ChevronDown, MoreHorizontal } from 'lucide-react';
 import { Logo } from './Logo';
 import { Button } from './ui/Button';
-import { NAV_LINKS, SOCIALS } from '../utils/constants';
+import { Avatar } from './ui/Avatar';
+import { NAV_LINKS, NAV_MORE, SOCIALS } from '../utils/constants';
 import { useScrollProgress } from '../hooks/useScrollProgress';
 import { useLockBodyScroll } from '../hooks/useLockBodyScroll';
 import { useAuth } from '../context/AuthContext';
+import { getSedeActual } from '../services/adminService';
+import { formatDate } from '../utils/format';
 import { cn } from '../utils/cn';
 
 export const Navbar = () => {
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState('inicio');
-  const { user, isAdmin, isParent, logout } = useAuth();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [spy, setSpy] = useState('inicio');
+  const [sede, setSede] = useState(null);
+  const moreRef = useRef(null);
+  const { user, isAdmin, logout } = useAuth();
   const { progress } = useScrollProgress();
   const scrolled = progress > 0.015;
   const location = useLocation();
+  const navigate = useNavigate();
   useLockBodyScroll(open);
-
+  useEffect(() => { let a = true; getSedeActual().then((r) => { if (a && r.success) setSede(r.data); }); return () => { a = false; }; }, []);
+  useEffect(() => { setOpen(false); setMoreOpen(false); }, [location.pathname]);
   useEffect(() => {
-    const ids = NAV_LINKS.map((l) => l.href.replace('#', ''));
+    const ids = NAV_LINKS.filter((l) => l.href.startsWith('#')).map((l) => l.href.slice(1));
     const els = ids.map((id) => document.getElementById(id)).filter(Boolean);
     if (!els.length) return;
-    const obs = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); }),
-      { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+    const obs = new IntersectionObserver((es) => { es.forEach((e) => { if (e.isIntersecting) setSpy(e.target.id); }); }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
     els.forEach((el) => obs.observe(el));
     return () => obs.disconnect();
   }, [location.pathname]);
-
-  const go = (e, href) => { e.preventDefault(); setOpen(false); const el = document.querySelector(href); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-
+  useEffect(() => { const h = (e) => { if (moreRef.current && !moreRef.current.contains(e.target)) setMoreOpen(false); }; document.addEventListener('mousedown', h); return () => document.removeEventListener('mousedown', h); }, []);
+  const isActive = (l) => l.href.startsWith('#') ? (location.pathname === '/' && spy === l.href.slice(1)) : (location.pathname === l.href);
+  const moreActive = NAV_MORE.some((l) => location.pathname === l.href);
+  const go = (e, href) => { e.preventDefault(); setOpen(false); const id = href.slice(1); const el = document.getElementById(id); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } else { navigate('/', { state: { scrollTo: id } }); } };
+  const profilePath = isAdmin ? '/admin' : '/mi-cuenta';
+  const cls = (l, mobile) => cn(mobile ? 'block px-4 py-3 rounded-2xl font-heading font-bold text-lg' : 'block px-4 py-2 rounded-xl font-heading font-semibold text-sm transition-colors', isActive(l) ? (mobile ? 'bg-sky-50 text-sky-600' : 'text-sky-600') : (mobile ? 'text-ink hover:bg-sky-50' : 'text-ink-soft hover:text-ink'));
+  const renderLink = (l, mobile) => l.href.startsWith('#')
+    ? <a key={l.href} href={l.href} onClick={(e) => go(e, l.href)} className={cls(l, mobile)}>{l.name}</a>
+    : <Link key={l.href} to={l.href} onClick={() => setOpen(false)} className={cls(l, mobile)}>{l.name}</Link>;
   return (
     <header className={cn('fixed top-0 inset-x-0 z-50 transition-all duration-300', scrolled ? 'py-2' : 'py-4')}>
       <div className="max-w-7xl mx-auto px-4">
         <nav className={cn('flex items-center justify-between rounded-3xl px-4 md:px-6 transition-all duration-300', scrolled ? 'glass py-2.5 shadow-clay' : 'bg-transparent py-3')}>
-          <Link to="/" onClick={(e) => go(e, '#inicio')} aria-label="Ir al inicio"><Logo size="sm" /></Link>
-
+          <Link to="/" aria-label="Ir al inicio"><Logo size="sm" /></Link>
           <ul className="hidden lg:flex items-center gap-1">
-            {NAV_LINKS.map((l) => {
-              const id = l.href.replace('#', ''); const isActive = active === id;
-              return (
-                <li key={l.href}>
-                  <a href={l.href} onClick={(e) => go(e, l.href)} className={cn('relative block px-4 py-2 rounded-xl font-heading font-semibold text-sm transition-colors', isActive ? 'text-sky-600' : 'text-ink-soft hover:text-ink')}>
-                    {isActive && <motion.span layoutId="nav-pill" className="absolute inset-0 -z-10 rounded-xl bg-sky-100" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />}
-                    {l.name}
-                  </a>
-                </li>
-              );
-            })}
+            {NAV_LINKS.map((l) => renderLink(l, false))}
+            <li className="relative" ref={moreRef}>
+              <button onClick={() => setMoreOpen((v) => !v)} className={cn('inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-heading font-semibold text-sm transition-colors', moreActive || moreOpen ? 'text-sky-600' : 'text-ink-soft hover:text-ink')}>
+                <MoreHorizontal className="w-4 h-4" /> Mas <ChevronDown className={cn('w-3.5 h-3.5 transition-transform', moreOpen && 'rotate-180')} />
+              </button>
+              <AnimatePresence>{moreOpen && (
+                <motion.div initial={{ opacity: 0, y: 8, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8, scale: 0.96 }} transition={{ duration: 0.16 }} className="absolute right-0 mt-2 w-48 clay rounded-2xl border-2 border-white shadow-clay-lg overflow-hidden py-2">
+                  {NAV_MORE.map((l) => <Link key={l.href} to={l.href} onClick={() => setMoreOpen(false)} className={cn('block px-4 py-2.5 font-heading font-semibold text-sm transition-colors', isActive(l) ? 'bg-sky-50 text-sky-600' : 'text-ink-soft hover:bg-cream hover:text-ink')}>{l.name}</Link>)}
+                </motion.div>
+              )}</AnimatePresence>
+            </li>
           </ul>
-
           <div className="hidden lg:flex items-center gap-2">
+            {sede && <span className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-mint-100 text-mint-600 font-heading font-bold text-xs shadow-clay-sm"><MapPin className="w-3.5 h-3.5" /> {sede.ciudad} · hasta {formatDate(sede.fechaFin)}</span>}
             {user ? (
               <>
-                {isAdmin && <Link to="/admin"><Button variant="ghost" size="sm" iconLeft={<LayoutDashboard className="w-4 h-4" />}>Dashboard</Button></Link>}
-                {isParent && <Link to="/mi-cuenta"><Button variant="ghost" size="sm" iconLeft={<User className="w-4 h-4" />}>Mi cuenta</Button></Link>}
-                <Button variant="coral" size="sm" onClick={logout} iconLeft={<LogIn className="w-4 h-4 rotate-180" />}>Salir</Button>
+                <Link to={profilePath} className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-white border border-sky-100 shadow-clay-sm hover:shadow-clay transition-all"><Avatar name={user.name} role={user.role} size="xs" image={isAdmin ? doctorImages.avatar : undefined} /><span className="font-heading font-bold text-sm text-ink max-w-[120px] truncate">{user.name}</span></Link>
+                <Button variant="coral" size="sm" onClick={logout} iconLeft={<LogOut className="w-4 h-4" />}>Salir</Button>
               </>
             ) : (
               <>
-                <Button href={SOCIALS.whatsapp} target="_blank" rel="noopener" variant="clay" size="sm" iconLeft={<CalendarDays className="w-4 h-4" />}>Agendar cita</Button>
-                <Link to="/login"><Button variant="ghost" size="sm" iconLeft={<LogIn className="w-4 h-4" />}>Acceso médico</Button></Link>
+                <Button href={SOCIALS.whatsapp} target="_blank" rel="noopener" variant="clay" size="sm" iconLeft={<CalendarDays className="w-4 h-4" />}>Agendar</Button>
+                <Link to="/login"><Button variant="ghost" size="sm" iconLeft={<LogIn className="w-4 h-4" />}>Acceso</Button></Link>
               </>
             )}
           </div>
-
-          <button className="lg:hidden p-2 rounded-xl bg-paper shadow-clay-sm" onClick={() => setOpen(true)} aria-label="Abrir menú"><Menu className="w-6 h-6 text-ink" /></button>
+          <button className="lg:hidden p-2 rounded-xl bg-paper shadow-clay-sm" onClick={() => setOpen(true)} aria-label="Abrir menu"><Menu className="w-6 h-6 text-ink" /></button>
         </nav>
       </div>
-
-      <AnimatePresence>
-        {open && (
-          <>
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-40 bg-ink/30 backdrop-blur-sm lg:hidden" onClick={() => setOpen(false)} />
-            <motion.aside initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', stiffness: 320, damping: 34 }}
-              className="fixed top-0 right-0 z-50 h-full w-[78%] max-w-sm bg-paper shadow-clay-lg p-6 flex flex-col lg:hidden">
-              <div className="flex items-center justify-between mb-8">
-                <Logo size="sm" showText={false} />
-                <button className="p-2 rounded-xl bg-sand" onClick={() => setOpen(false)} aria-label="Cerrar menú"><X className="w-6 h-6" /></button>
-              </div>
-              <ul className="flex flex-col gap-2 flex-1">
-                {NAV_LINKS.map((l) => (
-                  <li key={l.href}><a href={l.href} onClick={(e) => go(e, l.href)} className="block px-4 py-3 rounded-2xl font-heading font-bold text-lg text-ink hover:bg-sky-50 hover:text-sky-600 transition-colors">{l.name}</a></li>
-                ))}
-              </ul>
-              <div className="flex flex-col gap-3 mt-6">
-                {user ? (
-                  <>
-                    {isAdmin && <Link to="/admin" onClick={() => setOpen(false)}><Button variant="clay" size="md" className="w-full" iconLeft={<LayoutDashboard className="w-5 h-5" />}>Dashboard</Button></Link>}
-                    {isParent && <Link to="/mi-cuenta" onClick={() => setOpen(false)}><Button variant="clay" size="md" className="w-full" iconLeft={<User className="w-5 h-5" />}>Mi cuenta</Button></Link>}
-                    <Button variant="coral" size="md" className="w-full" onClick={() => { logout(); setOpen(false); }} iconLeft={<LogIn className="w-5 h-5 rotate-180" />}>Salir</Button>
-                  </>
-                ) : (
-                  <>
-                    <Button href={SOCIALS.whatsapp} target="_blank" rel="noopener" variant="clay" size="md" iconLeft={<CalendarDays className="w-5 h-5" />}>Agendar cita</Button>
-                    <Link to="/login" onClick={() => setOpen(false)}><Button variant="soft" size="md" className="w-full" iconLeft={<LogIn className="w-5 h-5" />}>Acceso médico</Button></Link>
-                  </>
-                )}
-              </div>
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
+      <AnimatePresence>{open && (<div key="mobile-menu" className="contents">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-40 bg-ink/30 backdrop-blur-sm lg:hidden" onClick={() => setOpen(false)} style={{ pointerEvents: 'auto' }} />
+          <motion.aside initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', stiffness: 320, damping: 34 }} className="fixed top-0 right-0 z-50 h-full w-[80%] max-w-sm bg-paper shadow-clay-lg p-6 flex flex-col lg:hidden overflow-y-auto">
+            <div className="flex items-center justify-between mb-6"><Logo size="sm" showText={false} /><button type="button" className="p-2 rounded-xl bg-sand" style={{ position: 'relative', zIndex: 60 }} onClick={() => setOpen(false)} aria-label="Cerrar"><X className="w-6 h-6" /></button></div>
+            <ul className="flex flex-col gap-1 flex-1">
+              {NAV_LINKS.map((l) => renderLink(l, true))}
+              <p className="px-4 pt-3 pb-1 text-xs font-heading font-bold text-ink-mute uppercase">Mas</p>
+              {NAV_MORE.map((l) => renderLink(l, true))}
+            </ul>
+            {sede && <p className="mb-3 inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-mint-100 text-mint-600 font-heading font-bold text-xs"><MapPin className="w-3.5 h-3.5" /> {sede.ciudad} · hasta {formatDate(sede.fechaFin)}</p>}
+            <div className="flex flex-col gap-3 mt-2">
+              {user ? (<><Link to={profilePath} onClick={() => setOpen(false)}><Button variant="clay" size="md" className="w-full" iconLeft={<Avatar name={user.name} role={user.role} size="xs" image={isAdmin ? doctorImages.avatar : undefined} />}>{user.name}</Button></Link><Button variant="coral" size="md" className="w-full" onClick={() => { logout(); setOpen(false); }} iconLeft={<LogOut className="w-5 h-5" />}>Salir</Button></>)
+                : (<><Button href={SOCIALS.whatsapp} target="_blank" rel="noopener" variant="clay" size="md" iconLeft={<CalendarDays className="w-5 h-5" />}>Agendar cita</Button><Link to="/login" onClick={() => setOpen(false)}><Button variant="soft" size="md" className="w-full" iconLeft={<LogIn className="w-5 h-5" />}>Acceso medico</Button></Link></>)}
+            </div>
+          </motion.aside>
+        </div>)}</AnimatePresence>
     </header>
   );
 };

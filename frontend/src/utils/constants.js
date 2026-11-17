@@ -13,12 +13,16 @@ export const ROUTES = {
 };
 
 export const NAV_LINKS = [
-  { name: 'Inicio',        href: '#inicio' },
-  { name: 'Especialidades',href: '#especialidades' },
-  { name: 'Sobre mi',      href: '#sobre-mi' },
-  { name: 'Trayectoria',   href: '#trayectoria' },
-  { name: 'Blog',          href: '#blog' },
-  { name: 'Contacto',      href: '#contacto' },
+  { name: 'Inicio',         href: '#inicio' },
+  { name: 'Especialidades', href: '#especialidades' },
+  { name: 'Conoceme',       href: '/sobre-mi' },
+  { name: 'Blog',           href: '/blog' },
+  { name: 'Contacto',       href: '/contacto' },
+];
+
+export const NAV_MORE = [
+  { name: 'Testimonios', href: '/testimonios' },
+  { name: 'Preguntas',   href: '/preguntas' },
 ];
 
 export const BLOG_CATEGORIES = [

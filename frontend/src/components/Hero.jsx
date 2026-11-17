@@ -1,4 +1,5 @@
 import { motion, useTransform } from 'framer-motion';
+import doctorImages from '../assets/doctorImages';
 import { CalendarDays, ArrowRight, ShieldCheck, GraduationCap, HeartPulse } from 'lucide-react';
 import { Button } from './ui/Button';
 import { Badge } from './ui/Badge';
@@ -69,7 +70,7 @@ export const Hero = () => {
             className="relative mx-auto w-full max-w-md lg:max-w-none">
             <div className="absolute inset-0 bg-gradient-to-tr from-sky-300/40 to-mint-300/40 rounded-[3rem] blur-3xl" aria-hidden="true" />
             <motion.div style={{ x: xSoft, y: ySoft }} className="relative clay p-3 rounded-[2.5rem] border-4 border-white">
-              <img src={art.doctorKid()} alt="Ilustración: doctor con un pequeño paciente" className="w-full rounded-[2rem] object-cover aspect-[4/3]" loading="eager" />
+              <img src={doctorImages.hero} alt="Ilustración: doctor con un pequeño paciente" className="w-full rounded-[2rem] object-cover aspect-[4/3]" loading="eager" />
               <motion.div style={{ x: xHard, y: yHard }} className="absolute -top-5 -right-4 clay px-4 py-3 rounded-2xl flex items-center gap-2 animate-float">
                 <span className="grid place-items-center w-9 h-9 rounded-xl bg-sun-400 text-ink"><MStar className="w-5 h-5" fill="#27313F" /></span>
                 <div className="leading-none"><p className="font-display font-bold text-ink text-sm">+{DOCTOR.perfil.aniosExperiencia} años</p><p className="font-body text-[10px] text-ink-mute">de experiencia</p></div>

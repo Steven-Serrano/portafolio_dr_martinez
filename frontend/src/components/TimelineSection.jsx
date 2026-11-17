@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import doctorImages from '../assets/doctorImages';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import {
   GraduationCap, Microscope, Trophy, Users, Landmark, Stethoscope,
