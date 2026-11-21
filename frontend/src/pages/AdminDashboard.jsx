@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
     LayoutDashboard, PenLine, FileText, LogOut, Home, Plus, Trash2, Edit3, Save, X,
     Loader2, Sparkles, AlertCircle, CheckCircle2, Eye, Tag, Cake, Users, MessageSquare,
-    MapPin, Heart, Video, GalleryVerticalEnd, FileText as FileIcon, EyeOff, Star,
+    MapPin, Heart, Video, GalleryVerticalEnd, FileText as FileIcon, EyeOff, Star, Camera, Mail,
 } from 'lucide-react';
 import { getPosts, createPost, updatePost, deletePost } from '../services/postService';
 import { useAuth } from '../context/AuthContext';
@@ -17,7 +17,10 @@ import { AdminPacientesTab } from '../components/admin/AdminPacientesTab';
 import { AdminComentariosTab } from '../components/admin/AdminComentariosTab';
 import { AdminSedeTab } from '../components/admin/AdminSedeTab';
 import { AdminTestimoniosTab } from '../components/admin/AdminTestimoniosTab';
+import { AdminConfiguracionTab } from '../components/admin/AdminConfiguracionTab';
+import { Settings } from 'lucide-react';
 import { useToast } from '../components/ui/Toast';
+import { AdminMensajesTab } from '../components/admin/AdminMensajesTab';
 
 const TIPOS = [
     { id: 'articulo', label: 'Articulo', icon: <FileIcon className="w-4 h-4" /> },
@@ -133,7 +136,9 @@ export const AdminDashboard = function () {
         { id: 'comentarios', label: 'Comentarios', icon: <MessageSquare className="w-5 h-5" /> },
         { id: 'sede', label: 'Mi ubicacion', icon: <MapPin className="w-5 h-5" /> },
         { id: 'testimonios', label: 'Testimonios', icon: <Star className="w-5 h-5" /> },
-    ];
+        { id: 'mensajes', label: 'Mensajes', icon: <Mail className="w-5 h-5" /> },
+        { id: 'configuracion', label: 'Configuracion', icon: <Settings className="w-5 h-5" /> },
+        ];
 
     const field = 'w-full px-4 py-3 bg-cream border-2 rounded-2xl font-body text-ink focus:outline-none focus:ring-2 focus:ring-sky-400 transition-all';
     const borderFor = function (k) { return errors[k] ? 'border-coral-300' : 'border-sky-100'; };
@@ -451,7 +456,9 @@ export const AdminDashboard = function () {
                 {tab === 'comentarios' && <AdminComentariosTab />}
                 {tab === 'sede' && <AdminSedeTab />}
                 {tab === 'testimonios' && <AdminTestimoniosTab />}
-            </main>
+                {tab === 'mensajes' && <AdminMensajesTab />}
+                {tab === 'configuracion' && <AdminConfiguracionTab />}
+                </main>
 
             <AnimatePresence>
                 {preview && (

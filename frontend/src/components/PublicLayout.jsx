@@ -6,9 +6,10 @@ import { Logo } from './Logo';
 import { WhatsAppFloat } from './WhatsAppFloat';
 import { DOCTOR } from '../data/doctor';
 import { SOCIALS, NAV_LINKS, NAV_MORE } from '../utils/constants';
+import { useContacto } from '../context/ConfigContext';
 
 export const PublicLayout = () => {
-  const c = DOCTOR.contacto;
+  const ct = useContacto();
   return (
     <div className="min-h-screen flex flex-col bg-cream">
       <Navbar />
@@ -26,9 +27,9 @@ export const PublicLayout = () => {
             <div>
               <h4 className="font-display font-bold text-white mb-4">Contacto directo</h4>
               <ul className="space-y-3 text-sm">
-                <li><a href={'tel:+' + c.telefonoRaw} className="flex items-center gap-3 hover:text-sky-300 transition-colors"><Phone className="w-4 h-4 text-sky-300" /> {c.telefono}</a></li>
-                <li><a href={SOCIALS.email} className="flex items-center gap-3 hover:text-sky-300 transition-colors break-all"><Mail className="w-4 h-4 text-sky-300" /> {c.email}</a></li>
-                <li><a href={SOCIALS.maps} target="_blank" rel="noopener" className="flex items-center gap-3 hover:text-sky-300 transition-colors"><MapPin className="w-4 h-4 text-sky-300" /> {c.direccion}, {c.ciudad}</a></li>
+                <li><a href={'tel:+' + ct.waNum} className="flex items-center gap-3 hover:text-sky-300 transition-colors"><Phone className="w-4 h-4 text-sky-300" /> {ct.telefono}</a></li>
+                <li><a href={ct.emailHref} className="flex items-center gap-3 hover:text-sky-300 transition-colors break-all"><Mail className="w-4 h-4 text-sky-300" /> {ct.email}</a></li>
+                <li><a href={ct.maps} target="_blank" rel="noopener" className="flex items-center gap-3 hover:text-sky-300 transition-colors"><MapPin className="w-4 h-4 text-sky-300" /> {ct.direccion}, {ct.ciudad}</a></li>
               </ul>
             </div>
             <div>
@@ -39,14 +40,14 @@ export const PublicLayout = () => {
                 <li><Link to="/privacidad" className="text-white/70 hover:text-sky-300 transition-colors">Privacidad</Link></li>
               </ul>
               <div className="flex gap-3 mt-6">
-                <a href={SOCIALS.whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp" className="grid place-items-center w-10 h-10 rounded-xl bg-white/10 hover:bg-mint-500 transition-colors"><Phone className="w-5 h-5" /></a>
-                <a href={SOCIALS.email} aria-label="Correo" className="grid place-items-center w-10 h-10 rounded-xl bg-white/10 hover:bg-sky-500 transition-colors"><Mail className="w-5 h-5" /></a>
+                <a href={ct.waUrl} target="_blank" rel="noopener" aria-label="WhatsApp" className="grid place-items-center w-10 h-10 rounded-xl bg-white/10 hover:bg-mint-500 transition-colors"><Phone className="w-5 h-5" /></a>
+                <a href={ct.emailHref} aria-label="Correo" className="grid place-items-center w-10 h-10 rounded-xl bg-white/10 hover:bg-sky-500 transition-colors"><Mail className="w-5 h-5" /></a>
               </div>
             </div>
           </div>
           <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/50">
             <p>(c) {new Date().getFullYear()} {DOCTOR.perfil.nombre}. Todos los derechos reservados.</p>
-            <p>Ortopedia y Traumatologia Infantil - {c.ciudad}, {c.pais}</p>
+            <p>Ortopedia y Traumatologia Infantil - {ct.ciudad}, {ct.pais}</p>
           </div>
         </div>
       </footer>

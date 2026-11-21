@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ShieldCheck, Mail, Phone } from 'lucide-react';
 import { DOCTOR } from '../data/doctor';
+import { useContacto } from '../context/ConfigContext';
 
 const SECCIONES = [
   {
@@ -38,7 +39,7 @@ const SECCIONES = [
 ];
 
 export const PrivacyPage = function () {
-  const c = DOCTOR.contacto;
+  const ct = useContacto();
   return (
     <div className="min-h-screen bg-cream pt-24 pb-20">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
@@ -71,9 +72,9 @@ export const PrivacyPage = function () {
           <div className="mt-10 clay rounded-2xl p-5 border-2 border-white bg-sand/40">
             <h2 className="font-display font-bold text-ink text-base mb-3">Contacto para ejercicio de derechos</h2>
             <ul className="space-y-2 font-body text-sm text-ink-soft">
-              <li className="inline-flex items-center gap-2"><Mail className="w-4 h-4 text-sky-500" /> {c.email}</li>
-              <li className="inline-flex items-center gap-2"><Phone className="w-4 h-4 text-sky-500" /> {c.telefono}</li>
-              <li className="inline-flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-mint-500" /> {c.direccion}, {c.ciudad}</li>
+              <li className="inline-flex items-center gap-2"><Mail className="w-4 h-4 text-sky-500" /> {ct.email}</li>
+              <li className="inline-flex items-center gap-2"><Phone className="w-4 h-4 text-sky-500" /> {ct.telefono}</li>
+              <li className="inline-flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-mint-500" /> {ct.direccion}, {ct.ciudad}</li>
             </ul>
           </div>
         </div>

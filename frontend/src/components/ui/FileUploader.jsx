@@ -71,9 +71,9 @@ export const FileUploader = function (props) {
                 {value ? (
                     <div className="relative">
                         {isImage ? (
-                            <img src={value} alt="Preview" className="w-full h-56 object-cover rounded-2xl" />
+                            <img src={value} alt="Preview" className="w-full max-h-80 object-contain rounded-2xl bg-white/50" />
                         ) : isVideo ? (
-                            <video src={value} controls className="w-full h-56 object-cover rounded-2xl bg-ink" />
+                            <video src={value} controls className="w-full max-h-80 object-contain rounded-2xl bg-ink" />
                         ) : (
                             <div className="p-6 flex items-center gap-3">
                                 <FileIcon className="w-8 h-8 text-sky-500" />
@@ -158,7 +158,7 @@ export const GalleryUploader = function (props) {
                 {value.map(function (url, i) {
                     return (
                         <div key={i} className="relative aspect-square rounded-xl overflow-hidden border-2 border-white shadow-clay-sm group">
-                            <img src={url} alt={'Foto ' + (i + 1)} className="w-full h-full object-cover" />
+                            <img src={url} alt={'Foto ' + (i + 1)} className="w-full h-full object-contain bg-white/50" />
                             <button
                                 type="button"
                                 onClick={function () { remove(i); }}

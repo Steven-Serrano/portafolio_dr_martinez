@@ -11,7 +11,7 @@ import { ToastProvider } from './components/ui/Toast';
 
 const BlogPage       = lazy(function () { return import('./components/BlogPage'); });
 const PostDetail     = lazy(function () { return import('./pages/PostDetail'); });
-const ParentProfile  = lazy(function () { return import('./pages/ParentProfile'); });
+const Profile  = lazy(function () { return import('./pages/Profile'); });
 const Login          = lazy(function () { return import('./pages/Login'); });
 const AdminDashboard = lazy(function () { return import('./pages/AdminDashboard'); });
 const PrivacyPage    = lazy(function () { return import('./pages/PrivacyPage'); });
@@ -61,7 +61,7 @@ export default function App() {
               <Route path="/testimonios" element={<TestimoniosPage />} />
               <Route path="/preguntas" element={<PreguntasPage />} />
               <Route path="/contacto" element={<ContactoPage />} />
-              <Route path="/mi-cuenta" element={<ProtectedRoute roles={['parent', 'admin']}><ParentProfile /></ProtectedRoute>} />
+              <Route path="/mi-cuenta" element={<ProtectedRoute roles={['parent', 'admin']}><Profile /></ProtectedRoute>} />
             </Route>
             <Route path="/login" element={<Login />} />
             <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />

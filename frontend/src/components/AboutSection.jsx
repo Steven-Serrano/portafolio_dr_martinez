@@ -9,6 +9,7 @@ import { useCountUp } from '../hooks/useCountUp';
 import { DOCTOR } from '../data/doctor';
 import { TRAYECTORIA } from '../data/trayectoria';
 import { art } from '../utils/themedArt';
+import { useContacto } from '../context/ConfigContext';
 
 function StatCounter({ value, suffix='', label, icon }) {
   const { ref, value: n } = useCountUp(value, { duration: 1.8 });
@@ -23,6 +24,7 @@ function StatCounter({ value, suffix='', label, icon }) {
 }
 
 export const AboutSection = () => {
+  const ct = useContacto();
   const pubsVisibles = TRAYECTORIA.publicaciones.filter((p)=>p.estado!=='retractado').length;
   const stats=[
     {value:DOCTOR.perfil.aniosExperiencia,suffix:'+',label:'Años de experiencia clínica',icon:<Stethoscope className="w-4 h-4"/>},
@@ -42,7 +44,7 @@ export const AboutSection = () => {
           <motion.div initial={{opacity:0,x:-40,rotate:-4}} whileInView={{opacity:1,x:0,rotate:-2}} viewport={{once:true,margin:'-60px'}}
             transition={{type:'spring',stiffness:90,damping:16}} whileHover={{rotate:0,scale:1.02}} className="lg:col-span-5 relative mx-auto w-full max-w-sm">
             <div className="clay p-4 pb-16 rounded-[2rem] shadow-clay-lg border-4 border-white">
-              <img src={doctorImages.sobreMiFormal} alt="Retrato ilustrado del Dr. José Ignacio Martínez Suárez" className="w-full rounded-[1.4rem] object-cover aspect-[4/5]" loading="lazy"/>
+              <img src={ct.fotos.retrato || doctorImages.sobreMiFormal} alt="Retrato ilustrado del Dr. José Ignacio Martínez Suárez" className="w-full max-h-[500px] object-contain rounded-[1.4rem] bg-white/30" loading="lazy"/>
               <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-28 h-7 bg-sun-200/80 rotate-[-4deg] rounded-sm shadow-clay-sm backdrop-blur-[1px] border border-sun-300/60" aria-hidden="true"/>
               <p className="absolute bottom-4 left-0 right-0 text-center font-heading font-bold text-ink text-sm">Dr. José Ignacio Martínez S.</p>
             </div>

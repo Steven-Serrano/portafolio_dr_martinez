@@ -1,22 +1,25 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Heart, MessageCircle, ArrowLeft, Loader2, BookOpen, Sparkles, LogIn, ShieldCheck } from 'lucide-react';
+import { Heart, MessageCircle, ArrowLeft, Loader2, BookOpen, Sparkles, LogIn, ShieldCheck, Pencil, X, Check } from 'lucide-react';
 import { Avatar } from '../components/ui/Avatar';
 import { Badge } from '../components/ui/Badge';
 import { getMyLikedIds, getMyComments } from '../services/communityService';
 import { getPosts } from '../services/postService';
+import { actualizarPerfil } from '../services/perfilService';
 import { useAuth } from '../context/AuthContext';
 import { formatDate } from '../utils/format';
 import { cn } from '../utils/cn';
+import { SensitiveCover } from '../components/ui/SensitiveCover';
 
-export const ParentProfile = () => {
+export const Profile = () => {
   const { user, logout } = useAuth();
   const [likedIds, setLikedIds] = useState([]);
   const [myPosts, setMyPosts] = useState([]);
   const [myComments, setMyComments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('likes');
+  const [editOpen, setEditOpen] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -41,13 +44,12 @@ export const ParentProfile = () => {
           <ArrowLeft className="w-4 h-4" /> Volver al inicio
         </Link>
 
-        {/* Cabecera de perfil */}
         <motion.header initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 120, damping: 16 }}
           className="clay rounded-[2rem] p-6 md:p-8 border-4 border-white shadow-clay flex flex-col md:flex-row items-center md:items-start gap-5">
           <Avatar name={user?.name} role={user?.role} size="lg" />
           <div className="flex-1 text-center md:text-left">
             <div className="flex items-center justify-center md:justify-start gap-2 flex-wrap">
-              <h1 className="font-display text-2xl md:text-3xl font-bold text-ink">{user?.name || 'Papito'}</h1>
+              <h1 className="font-display text-2xl md:text-3xl font-bold text-ink">{user?.name || 'Usuario'}</h1>
               {isAdmin && <Badge tone="ink" className="bg-ink text-white"><ShieldCheck className="w-3 h-3" /> Doctor</Badge>}
             </div>
             <p className="font-body text-sm text-ink-mute mt-1 break-all">{user?.email}</p>
@@ -58,6 +60,9 @@ export const ParentProfile = () => {
             </p>
           </div>
           <div className="flex flex-col gap-2 w-full md:w-auto">
+            <button onClick={() => setEditOpen((v) => !v)} className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-white text-sky-600 border-2 border-sky-200 font-heading font-bold text-sm shadow-clay-sm hover:shadow-clay">
+              {editOpen ? <><X className="w-4 h-4" /> Cerrar</> : <><Pencil className="w-4 h-4" /> Editar perfil</>}
+            </button>
             {isAdmin && (
               <Link to="/admin" className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-sky-500 text-white font-heading font-bold text-sm shadow-clay-sm hover:shadow-clay">
                 <BookOpen className="w-4 h-4" /> Ir al CMS
@@ -69,7 +74,8 @@ export const ParentProfile = () => {
           </div>
         </motion.header>
 
-        {/* Stats */}
+        {editOpen && <EditProfileForm user={user} onDone={() => setEditOpen(false)} />}
+
         <div className="grid grid-cols-2 gap-4 mt-6">
           <div className="clay rounded-3xl p-5 border-2 border-white flex items-center gap-4">
             <span className="grid place-items-center w-12 h-12 rounded-2xl bg-coral-100 text-coral-500 shadow-clay-inset"><Heart className="w-6 h-6" /></span>
@@ -81,7 +87,6 @@ export const ParentProfile = () => {
           </div>
         </div>
 
-        {/* Tabs */}
         <div className="flex gap-2 mt-8 mb-6">
           {[{ id: 'likes', label: 'Mis likes', icon: <Heart className="w-4 h-4" /> },
             { id: 'comentarios', label: 'Mis comentarios', icon: <MessageCircle className="w-4 h-4" /> }].map((t) => (
@@ -93,7 +98,6 @@ export const ParentProfile = () => {
           ))}
         </div>
 
-        {/* Contenido */}
         {loading ? (
           <div className="grid place-items-center py-16"><Loader2 className="w-9 h-9 animate-spin text-sky-500" /></div>
         ) : tab === 'likes' ? (
@@ -105,7 +109,7 @@ export const ParentProfile = () => {
                 <motion.article key={p.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
                   className="group clay rounded-3xl overflow-hidden border-2 border-white shadow-clay-sm hover:shadow-clay flex flex-col">
                   <Link to={'/blog/' + p.slug} className="relative block h-40 overflow-hidden">
-                    <img src={p.imagen} alt={p.titulo} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy" />
+                    <SensitiveCover src={p.imagen} alt={p.titulo} sensible={p.contenidoSensible} generadoIA={p.generadoIA} locked className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                     <span className="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-coral-400 text-white text-[11px] font-heading font-bold"><Heart className="w-3 h-3 fill-current" /> Te gusta</span>
                   </Link>
                   <div className="p-5 flex flex-col flex-grow">
@@ -147,6 +151,72 @@ export const ParentProfile = () => {
   );
 };
 
+function EditProfileForm({ user, onDone }) {
+  const full = (user?.name || '').trim();
+  const parts = full.split(' ');
+  const [nombre, setNombre] = useState(parts[0] || '');
+  const [apellido, setApellido] = useState(parts.slice(1).join(' ') || '');
+  const [email, setEmail] = useState(user?.email || '');
+  const [passActual, setPassActual] = useState('');
+  const [passNueva, setPassNueva] = useState('');
+  const [passConfirm, setPassConfirm] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [err, setErr] = useState('');
+  const [ok, setOk] = useState('');
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setErr(''); setOk('');
+    if (passNueva && passNueva !== passConfirm) { setErr('La confirmacion de la nueva contraseña no coincide.'); return; }
+    setSaving(true);
+    const payload = { nombre, apellido, email };
+    if (passNueva) { payload.passwordActual = passActual; payload.passwordNueva = passNueva; }
+    const res = await actualizarPerfil(payload);
+    setSaving(false);
+    if (res.success) {
+      setOk('Perfil guardado. Recargando...');
+      setTimeout(() => window.location.reload(), 900);
+    } else {
+      setErr(res.error || 'No se pudo guardar.');
+    }
+  };
+
+  const field = 'w-full px-4 py-3 bg-cream border-2 border-sky-100 rounded-2xl font-body text-ink focus:outline-none focus:ring-2 focus:ring-sky-400 transition-all';
+
+  return (
+    <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="clay rounded-[2rem] p-6 md:p-8 border-2 border-white mt-6">
+      <h2 className="font-display font-bold text-ink text-xl mb-1">Editar perfil</h2>
+      <p className="font-body text-sm text-ink-mute mb-5">Cambia tus datos. Para cambiar la contraseña escribe primero la actual.</p>
+      <form onSubmit={submit} className="space-y-4">
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div><label className="block text-sm font-bold text-ink mb-1.5 font-heading">Nombre</label><input value={nombre} onChange={(e) => setNombre(e.target.value)} className={field} placeholder="Tu nombre" /></div>
+          <div><label className="block text-sm font-bold text-ink mb-1.5 font-heading">Apellido</label><input value={apellido} onChange={(e) => setApellido(e.target.value)} className={field} placeholder="Tu apellido" /></div>
+        </div>
+        <div><label className="block text-sm font-bold text-ink mb-1.5 font-heading">Correo electronico</label><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} placeholder="tu@correo.com" /></div>
+
+        <div className="rounded-2xl bg-sand/40 border border-white/70 p-4 space-y-3">
+          <p className="font-heading font-bold text-ink text-sm">Cambiar contraseña (opcional)</p>
+          <input type="password" value={passActual} onChange={(e) => setPassActual(e.target.value)} className={field} placeholder="Contraseña actual" />
+          <div className="grid sm:grid-cols-2 gap-3">
+            <input type="password" value={passNueva} onChange={(e) => setPassNueva(e.target.value)} className={field} placeholder="Nueva contraseña (min 6)" />
+            <input type="password" value={passConfirm} onChange={(e) => setPassConfirm(e.target.value)} className={field} placeholder="Repite la nueva" />
+          </div>
+        </div>
+
+        {err && <p className="text-sm font-body text-coral-500 inline-flex items-center gap-2"><X className="w-4 h-4" /> {err}</p>}
+        {ok && <p className="text-sm font-body text-mint-600 inline-flex items-center gap-2"><Check className="w-4 h-4" /> {ok}</p>}
+
+        <div className="flex gap-3">
+          <button type="submit" disabled={saving} className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-sky-500 text-white font-heading font-bold shadow-clay hover:shadow-glow-sky disabled:opacity-70">
+            {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <><Check className="w-5 h-5" /> Guardar cambios</>}
+          </button>
+          <button type="button" onClick={onDone} className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white text-ink border-2 border-sky-100 font-heading font-bold shadow-clay-sm">Cancelar</button>
+        </div>
+      </form>
+    </motion.div>
+  );
+}
+
 function EmptyState({ icon, title, sub }) {
   return (
     <div className="clay rounded-3xl p-12 text-center border-2 border-white max-w-md mx-auto">
@@ -156,4 +226,4 @@ function EmptyState({ icon, title, sub }) {
     </div>
   );
 }
-export default ParentProfile;
+export default Profile;

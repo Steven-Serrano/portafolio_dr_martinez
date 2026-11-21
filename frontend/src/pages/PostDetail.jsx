@@ -83,18 +83,19 @@ export const PostDetail = () => {
       <header className="relative pt-24 md:pt-28 px-4">
         <div className="max-w-4xl mx-auto">
           <button onClick={volver} className="inline-flex items-center gap-2 mb-6 px-4 py-2 rounded-2xl bg-white/70 backdrop-blur border border-white/60 font-heading font-bold text-sm text-ink-soft hover:text-sky-600 shadow-clay-sm"><ArrowLeft className="w-4 h-4" /> Volver al blog</button>
+          <div className="relative">
           <div className="relative rounded-[2.5rem] overflow-hidden shadow-clay-lg border-4 border-white">
-            <SensitiveCover src={post.imagen} alt={post.titulo} sensible={post.contenidoSensible} generadoIA={post.generadoIA} revealed={revealed} onReveal={() => setRevealed(true)} onHide={() => setRevealed(false)} className="h-[320px] md:h-[440px]" loading="eager">
-              <div className="absolute inset-x-4 bottom-4 glass rounded-3xl px-5 py-4 flex flex-wrap items-center gap-3 z-30">
-                <Badge tone="sky" icon={<Icon className="w-3.5 h-3.5" />}>{post.tipo}</Badge>
-                <Badge tone="mint" icon={<Cake className="w-3.5 h-3.5" />}>{post.edadRango}</Badge>
-                {post.generadoIA && <Badge tone="grape" icon={<Sparkles className="w-3.5 h-3.5" />}>Generado con IA</Badge>}
-                {post.contenidoSensible && <Badge tone="coral" icon={<EyeOff className="w-3.5 h-3.5" />}>Sensible</Badge>}
-                <span className="inline-flex items-center gap-1.5 text-xs font-heading font-bold text-ink-soft"><Calendar className="w-3.5 h-3.5" /> {formatDate(post.publicadoEn)}</span>
-                <span className="inline-flex items-center gap-1.5 text-xs font-heading font-bold text-ink-soft"><Clock className="w-3.5 h-3.5" /> {post.tipo === 'galeria' ? post.lectura + ' fotos' : post.lectura + ' min'}</span>
-              </div>
-            </SensitiveCover>
+            <SensitiveCover src={post.imagen} alt={post.titulo} sensible={post.contenidoSensible} generadoIA={post.generadoIA} revealed={revealed} onReveal={() => setRevealed(true)} onHide={() => setRevealed(false)} className="h-[320px] md:h-[440px]" loading="eager" />
           </div>
+          <div className="mt-4 md:absolute md:inset-x-4 md:bottom-4 md:mt-0 glass rounded-3xl px-4 py-3 md:px-5 md:py-4 flex flex-nowrap md:flex-wrap items-center gap-2 md:gap-3 z-30 overflow-x-auto">
+            <Badge tone="sky" icon={<Icon className="w-3.5 h-3.5" />}>{post.tipo}</Badge>
+            <Badge tone="mint" icon={<Cake className="w-3.5 h-3.5" />}>{post.edadRango}</Badge>
+            {post.generadoIA && <Badge tone="grape" icon={<Sparkles className="w-3.5 h-3.5" />}>Generado con IA</Badge>}
+            {post.contenidoSensible && <Badge tone="coral" icon={<EyeOff className="w-3.5 h-3.5" />}>Sensible</Badge>}
+            <span className="inline-flex items-center gap-1.5 text-xs font-heading font-bold text-ink-soft shrink-0"><Calendar className="w-3.5 h-3.5" /> {formatDate(post.publicadoEn)}</span>
+            <span className="inline-flex items-center gap-1.5 text-xs font-heading font-bold text-ink-soft shrink-0"><Clock className="w-3.5 h-3.5" /> {post.tipo === 'galeria' ? post.lectura + ' fotos' : post.lectura + ' min'}</span>
+          </div>
+        </div>
         </div>
       </header>
 
@@ -116,14 +117,14 @@ export const PostDetail = () => {
             {post.tipo === 'video' && (
               <div className="mt-8"><div className="relative rounded-[2rem] overflow-hidden shadow-clay border-4 border-white aspect-video bg-ink">
                 {post.videoProveedor === 'mp4'
-                  ? <video ref={videoRef} src={post.videoUrl} controls poster={post.imagen} preload="metadata" onLoadedMetadata={() => { if (videoRef.current && post.videoInicio > 0) videoRef.current.currentTime = post.videoInicio; }} onPlay={() => { if (videoRef.current && post.videoFin > 0 && videoRef.current.currentTime >= post.videoFin) videoRef.current.currentTime = post.videoInicio || 0; }} onTimeUpdate={() => { if (videoRef.current && post.videoFin > 0 && videoRef.current.currentTime >= post.videoFin) videoRef.current.pause(); }} className="w-full h-full object-cover" />
+                  ? <video ref={videoRef} src={post.videoUrl} controls poster={post.imagen} preload="metadata" onLoadedMetadata={() => { if (videoRef.current && post.videoInicio > 0) videoRef.current.currentTime = post.videoInicio; }} onPlay={() => { if (videoRef.current && post.videoFin > 0 && videoRef.current.currentTime >= post.videoFin) videoRef.current.currentTime = post.videoInicio || 0; }} onTimeUpdate={() => { if (videoRef.current && post.videoFin > 0 && videoRef.current.currentTime >= post.videoFin) videoRef.current.pause(); }} className="w-full h-full object-contain" />
                   : <iframe title={post.titulo} src={embedUrl(post)} className="w-full h-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />}
               </div>{lead && <p className="mt-6 font-body text-lg leading-relaxed text-ink-soft">{lead}</p>}</div>
             )}
             {post.tipo === 'galeria' && (
               <div className="mt-8">{lead && <p className="mb-6 font-body text-lg leading-relaxed text-ink-soft">{lead}</p>}
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">{(post.galeria || []).map((g, i) => (
-                  <motion.button key={i} onClick={() => setLightbox(g)} whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} className="relative rounded-2xl overflow-hidden shadow-clay-sm border-2 border-white aspect-square bg-paper"><img src={g} alt={'Paso ' + (i + 1)} className="w-full h-full object-cover" loading="lazy" /><span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-ink/80 text-white text-[10px] font-heading font-bold">Paso {i + 1}</span></motion.button>
+                  <motion.button key={i} onClick={() => setLightbox(g)} whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} className="relative rounded-2xl overflow-hidden shadow-clay-sm border-2 border-white aspect-square bg-paper"><img src={g} alt={'Foto ' + (i + 1)} className="w-full h-full object-cover" loading="lazy" /><span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-ink/80 text-white text-[10px] font-heading font-bold">Foto {i + 1}</span></motion.button>
                 ))}</div>
               </div>
             )}

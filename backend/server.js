@@ -47,8 +47,10 @@ app.use('/api/contacto', require('./routes/contacto'));
 app.use('/api/testimonios', require('./routes/testimonios'));
 app.use('/api/uploads', require('./routes/uploads'));
 app.use('/api/admin', require('./routes/admin'));
+app.use('/api/configuracion', require('./routes/configuracion'));
 
 // 10. Ruta de salud
+
 app.get('/api/health', (req, res) => {
     res.json({
         success: true,
@@ -67,6 +69,44 @@ app.get('/', (req, res) => {
 });
 
 // 12. Manejo de rutas no encontradas (404)
+// ENDPOINT DE PRUEBA PUBLICO: GET /api/test-email
+app.get('/api/test-email', async (req, res) => {
+  try {
+    const nodemailer = require('nodemailer');
+    const Configuracion = require('./models/Configuracion');
+    const cfg = await Configuracion.getSingleton();
+    const destino = (cfg && cfg.emailContacto) || process.env.DOCTOR_EMAIL || 'no-configurado@example.com';
+
+    console.log('\n🧪 PRUEBA DE ENVIO DE CORREO');
+    console.log('   EMAIL_USER:', process.env.EMAIL_USER || '(NO configurado)');
+    console.log('   EMAIL_PASS:', process.env.EMAIL_PASS ? '(configurado, ' + process.env.EMAIL_PASS.length + ' chars)' : '(NO configurado)');
+    console.log('   Destino:', destino);
+
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+      return res.json({ success: false, message: 'EMAIL_USER o EMAIL_PASS no configurados en .env' });
+    }
+
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS }
+    });
+
+    await transporter.sendMail({
+      from: '"Consultorio Dr. Martinez" <' + process.env.EMAIL_USER + '>',
+      to: destino,
+      subject: 'Prueba de notificacion - ' + new Date().toLocaleString(),
+      html: '<h2 style="color:#0ea5e9;">✅ Sistema de notificaciones funcionando</h2>' +
+            '<p>Fecha: ' + new Date().toISOString() + '</p>' +
+            '<p>Destino: ' + destino + '</p>'
+    });
+
+    console.log('✅ Correo de prueba enviado a:', destino);
+    res.json({ success: true, message: 'Correo enviado a ' + destino });
+  } catch (error) {
+    console.error('❌ Error:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
 app.use((req, res) => {
     res.status(404).json({
         success: false,

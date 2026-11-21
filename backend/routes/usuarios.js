@@ -1,4 +1,4 @@
-﻿const express = require('express');
+const express = require('express');
 const router = express.Router();
 const Usuario = require('../models/Usuario');
 const Publicacion = require('../models/Publicacion');
@@ -73,4 +73,35 @@ router.get('/:id', proteger, soloAdmin, async (req, res) => {
     }
 });
 
+// EDITAR MI PERFIL: PUT /api/usuarios/me
+router.put('/me', proteger, async (req, res) => {
+    try {
+        const { nombre, apellido, email, passwordActual, passwordNueva } = req.body || {};
+        const usuario = await Usuario.findById(req.usuario._id).select('+password');
+        if (!usuario) return res.status(404).json({ success: false, message: 'Usuario no encontrado.' });
+
+        if (nombre && nombre.trim()) usuario.nombre = nombre.trim();
+        if (apellido && apellido.trim()) usuario.apellido = apellido.trim();
+
+        if (email && email.toLowerCase().trim() !== usuario.email) {
+            const nuevoEmail = email.toLowerCase().trim();
+            const existe = await Usuario.findOne({ email: nuevoEmail });
+            if (existe) return res.status(400).json({ success: false, message: 'Ese correo ya esta registrado por otra cuenta.' });
+            usuario.email = nuevoEmail;
+        }
+
+        if (passwordNueva) {
+            if (!passwordActual) return res.status(400).json({ success: false, message: 'Para cambiar la contraseña escribe tu contraseña actual.' });
+            const ok = await usuario.compararPassword(passwordActual);
+            if (!ok) return res.status(400).json({ success: false, message: 'La contraseña actual no es correcta.' });
+            if (passwordNueva.length < 6) return res.status(400).json({ success: false, message: 'La nueva contraseña debe tener al menos 6 caracteres.' });
+            usuario.password = passwordNueva;
+        }
+
+        await usuario.save();
+        res.json({ success: true, message: 'Perfil actualizado.', usuario: usuario.toJSON() });
+    } catch (error) {
+        res.status(500).json({ success: false, message: error.message });
+    }
+});
 module.exports = router;

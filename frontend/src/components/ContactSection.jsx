@@ -1,17 +1,18 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Send, MessageCircle, Phone, Mail, MapPin, Clock, AlertCircle, CheckCircle2, Loader2, ExternalLink } from 'lucide-react';
+import { Send, MessageCircle, Phone, Mail, MapPin, Clock, AlertCircle, CheckCircle2, Loader2, ExternalLink, ChevronDown } from 'lucide-react';
 import { SectionTitle } from './ui/SectionTitle';
 import { Button } from './ui/Button';
 import { FloatingDecor } from './decor/Memphis';
 import { DOCTOR } from '../data/doctor';
+import { useContacto } from '../context/ConfigContext';
 import { SOCIALS } from '../utils/constants';
 import { isEmail, minLen } from '../utils/validate';
 import { ENV } from '../config/env';
 import api from '../services/api';
 import { cn } from '../utils/cn';
 
-async function submitContact(data) {
+async function submitContact(data, wa) {
   if (!ENV.USE_MOCK) {
     try {
       const res = await api.post('/contacto', data);
@@ -35,7 +36,7 @@ async function submitContact(data) {
   ].filter(Boolean);
   
   const msg = msgArray.join('\n');
-  window.open('https://wa.me/' + DOCTOR.contacto.whatsapp + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+  window.open('https://wa.me/' + wa + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
   return { success: true, channel: 'whatsapp' };
 }
 
@@ -47,6 +48,7 @@ export const ContactSection = () => {
     asunto: 'Consulta ortopédica infantil',
     mensaje: ''
   });
+  const [aceptaPrivacidad, setAceptaPrivacidad] = useState(false);
   const [errors, setErrors] = useState({});
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -54,13 +56,14 @@ export const ContactSection = () => {
   const [serverMsg, setServerMsg] = useState('');
 
   const ASUNTOS = [
-    'Consulta ortopédica infantil',
-    'Pie equinovaro (Ponseti)',
-    'Fractura / traumatismo',
-    'Segunda opinión',
-    'Docencia / investigación',
-    'Otro tema'
-  ];
+  'Consulta de Ortopedia y Traumatología (Adultos)',
+  'Consulta ortopédica infantil',
+  'Pie equinovaro (Método Ponseti)',
+  'Fracturas y traumatismos',
+  'Segunda opinión médica',
+  'Docencia e investigación',
+  'Otro tema'
+];
 
   const set = (k) => (e) => {
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -83,7 +86,7 @@ export const ContactSection = () => {
     
     setSending(true);
     try {
-      const res = await submitContact(form);
+      const res = await submitContact(form, ct.waNum);
       if (res.success) {
         setSent(true);
         setChannel(res.channel);
@@ -106,7 +109,7 @@ export const ContactSection = () => {
 
   const field = 'w-full px-4 py-3 bg-cream border-2 rounded-2xl font-body text-ink placeholder:text-ink-mute focus:outline-none focus:ring-2 focus:ring-sky-400 transition-all';
   const borderFor = (k) => (errors[k] ? 'border-coral-300' : 'border-sky-100');
-  const c = DOCTOR.contacto;
+  const ct = useContacto();
 
   return (
     <section id="contacto" className="relative bg-gradient-to-b from-paper to-cream py-20 md:py-28 overflow-hidden grain">
@@ -224,7 +227,7 @@ export const ContactSection = () => {
                   </motion.button>
                   
                   <Button 
-                    href={SOCIALS.whatsapp} 
+                    href={ct.waUrl} 
                     target="_blank" 
                     rel="noopener" 
                     variant="mint" 
@@ -255,35 +258,35 @@ export const ContactSection = () => {
               <h3 className="font-display font-bold text-ink text-xl mb-4">Datos de contacto</h3>
               <ul className="space-y-4">
                 <li>
-                  <a href={'tel:+' + c.telefonoRaw} className="flex items-start gap-3 group">
+                  <a href={'tel:+' + ct.waNum} className="flex items-start gap-3 group">
                     <span className="grid place-items-center w-10 h-10 rounded-xl bg-sky-100 text-sky-600 shrink-0 group-hover:bg-sky-500 group-hover:text-white transition-colors">
                       <Phone className="w-5 h-5" />
                     </span>
                     <div>
                       <p className="font-heading font-bold text-ink text-sm">Celular / WhatsApp</p>
-                      <p className="font-body text-sm text-ink-soft">{c.telefono}</p>
+                      <p className="font-body text-sm text-ink-soft">{ct.telefono}</p>
                     </div>
                   </a>
                 </li>
                 <li>
-                  <a href={SOCIALS.email} className="flex items-start gap-3 group">
+                  <a href={ct.emailHref} className="flex items-start gap-3 group">
                     <span className="grid place-items-center w-10 h-10 rounded-xl bg-mint-100 text-mint-600 shrink-0 group-hover:bg-mint-500 group-hover:text-white transition-colors">
                       <Mail className="w-5 h-5" />
                     </span>
                     <div>
                       <p className="font-heading font-bold text-ink text-sm">Correo</p>
-                      <p className="font-body text-sm text-ink-soft break-all">{c.email}</p>
+                      <p className="font-body text-sm text-ink-soft break-all">{ct.email}</p>
                     </div>
                   </a>
                 </li>
                 <li>
-                  <a href={SOCIALS.maps} target="_blank" rel="noopener" className="flex items-start gap-3 group">
+                  <a href={ct.maps} target="_blank" rel="noopener" className="flex items-start gap-3 group">
                     <span className="grid place-items-center w-10 h-10 rounded-xl bg-coral-100 text-coral-500 shrink-0 group-hover:bg-coral-400 group-hover:text-white transition-colors">
                       <MapPin className="w-5 h-5" />
                     </span>
                     <div>
                       <p className="font-heading font-bold text-ink text-sm">Dirección</p>
-                      <p className="font-body text-sm text-ink-soft">{c.direccion}, {c.ciudad}</p>
+                      <p className="font-body text-sm text-ink-soft">{ct.direccion}, {ct.ciudad}</p>
                       <p className="inline-flex items-center gap-1 text-xs font-heading font-bold text-sky-600 mt-1 group-hover:underline">
                         <ExternalLink className="w-3 h-3" /> Ver en Google Maps
                       </p>
@@ -297,10 +300,7 @@ export const ContactSection = () => {
                     </span>
                     <div>
                       <p className="font-heading font-bold text-ink text-sm">Horario de atención</p>
-                      <p className="font-body text-sm text-ink-soft">
-                        Lun–Vie: 8:00 AM – 5:00 PM<br />
-                        Sáb: cita previa
-                      </p>
+                      <p className="font-body text-sm text-ink-soft whitespace-pre-line">{ct.horario || 'Lun–Vie: 8:00 AM – 5:00 PM\nSáb: cita previa'}</p>
                     </div>
                   </div>
                 </li>
@@ -327,7 +327,7 @@ export const ContactSection = () => {
               <div>
                 <p className="font-heading font-bold text-ink text-sm">¿Es una urgencia?</p>
                 <p className="font-body text-xs text-ink-mute">
-                  Llama directo al {c.telefono}. Respondemos de inmediato en horario laboral.
+                  Llama directo al {ct.telefono}. Respondemos de inmediato en horario laboral.
                 </p>
               </div>
             </div>

@@ -8,11 +8,13 @@ import { useMouseParallax } from '../hooks/useMouseParallax';
 import { DOCTOR } from '../data/doctor';
 import { SOCIALS } from '../utils/constants';
 import { art } from '../utils/themedArt';
+import { useContacto } from '../context/ConfigContext';
 
 const container = { hidden: {}, show: { transition: { staggerChildren: 0.08, delayChildren: 0.15 } } };
 const word = { hidden: { opacity: 0, y: 24, rotate: -3 }, show: { opacity: 1, y: 0, rotate: 0, transition: { type: 'spring', stiffness: 220, damping: 18 } } };
 
 export const Hero = () => {
+  const ct = useContacto();
   const { x, y } = useMouseParallax(26);
   const xSoft = useTransform(x, (v) => v * 0.5);
   const ySoft = useTransform(y, (v) => v * 0.5);
@@ -22,7 +24,7 @@ export const Hero = () => {
   const yNeg  = useTransform(y, (v) => -v);
   const line1 = 'Pequeños pasos,';
   const line2 = 'grandes sueños.';
-  const ciudad = DOCTOR.contacto?.ciudad?.split(',')[0] || 'Barranquilla';
+  const ciudad = ct.ciudad || 'Barranquilla';
 
   return (
     <section id="inicio" className="relative aurora grain min-h-[92vh] flex items-center pt-28 pb-20 overflow-hidden">
@@ -55,7 +57,7 @@ export const Hero = () => {
               className="mt-7 text-lg md:text-xl text-ink-soft max-w-xl mx-auto lg:mx-0 text-pretty leading-relaxed">{DOCTOR.perfil.resumenCorto}</motion.p>
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.65 }}
               className="mt-9 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-              <Button href={SOCIALS.whatsapp} target="_blank" rel="noopener" variant="clay" size="lg" iconLeft={<CalendarDays className="w-5 h-5" />}>Agendar valoración</Button>
+              <Button href={ct.waUrl} target="_blank" rel="noopener" variant="clay" size="lg" iconLeft={<CalendarDays className="w-5 h-5" />}>Agendar valoración</Button>
               <Button href="#especialidades" variant="soft" size="lg" iconRight={<ArrowRight className="w-5 h-5" />}>Ver especialidades</Button>
             </motion.div>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.85 }}
@@ -70,7 +72,7 @@ export const Hero = () => {
             className="relative mx-auto w-full max-w-md lg:max-w-none">
             <div className="absolute inset-0 bg-gradient-to-tr from-sky-300/40 to-mint-300/40 rounded-[3rem] blur-3xl" aria-hidden="true" />
             <motion.div style={{ x: xSoft, y: ySoft }} className="relative clay p-3 rounded-[2.5rem] border-4 border-white">
-              <img src={doctorImages.hero} alt="Ilustración: doctor con un pequeño paciente" className="w-full rounded-[2rem] object-cover aspect-[4/3]" loading="eager" />
+              <img src={ct.fotos.hero || doctorImages.hero} alt="Ilustración: doctor con un pequeño paciente" className="w-full max-h-[500px] object-contain rounded-[2rem] bg-white/30" loading="eager" />
               <motion.div style={{ x: xHard, y: yHard }} className="absolute -top-5 -right-4 clay px-4 py-3 rounded-2xl flex items-center gap-2 animate-float">
                 <span className="grid place-items-center w-9 h-9 rounded-xl bg-sun-400 text-ink"><MStar className="w-5 h-5" fill="#27313F" /></span>
                 <div className="leading-none"><p className="font-display font-bold text-ink text-sm">+{DOCTOR.perfil.aniosExperiencia} años</p><p className="font-body text-[10px] text-ink-mute">de experiencia</p></div>

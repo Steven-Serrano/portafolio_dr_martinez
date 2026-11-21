@@ -13,8 +13,10 @@ import { useAuth } from '../context/AuthContext';
 import { getSedeActual } from '../services/adminService';
 import { formatDate } from '../utils/format';
 import { cn } from '../utils/cn';
+import { useContacto } from '../context/ConfigContext';
 
 export const Navbar = () => {
+  const ct = useContacto();
   const [open, setOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [spy, setSpy] = useState('inicio');
@@ -67,12 +69,12 @@ export const Navbar = () => {
             {sede && <span className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-mint-100 text-mint-600 font-heading font-bold text-xs shadow-clay-sm"><MapPin className="w-3.5 h-3.5" /> {sede.ciudad} · hasta {formatDate(sede.fechaFin)}</span>}
             {user ? (
               <>
-                <Link to={profilePath} className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-white border border-sky-100 shadow-clay-sm hover:shadow-clay transition-all"><Avatar name={user.name} role={user.role} size="xs" image={isAdmin ? doctorImages.avatar : undefined} /><span className="font-heading font-bold text-sm text-ink max-w-[120px] truncate">{user.name}</span></Link>
+                <Link to={profilePath} className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-white border border-sky-100 shadow-clay-sm hover:shadow-clay transition-all"><Avatar name={user.name} role={user.role} size="xs" image={isAdmin ? ct.fotos.perfil || doctorImages.avatar : undefined} /><span className="font-heading font-bold text-sm text-ink max-w-[120px] truncate">{user.name}</span></Link>
                 <Button variant="coral" size="sm" onClick={logout} iconLeft={<LogOut className="w-4 h-4" />}>Salir</Button>
               </>
             ) : (
               <>
-                <Button href={SOCIALS.whatsapp} target="_blank" rel="noopener" variant="clay" size="sm" iconLeft={<CalendarDays className="w-4 h-4" />}>Agendar</Button>
+                <Button href={ct.waUrl} target="_blank" rel="noopener" variant="clay" size="sm" iconLeft={<CalendarDays className="w-4 h-4" />}>Agendar</Button>
                 <Link to="/login"><Button variant="ghost" size="sm" iconLeft={<LogIn className="w-4 h-4" />}>Acceso</Button></Link>
               </>
             )}
@@ -91,8 +93,8 @@ export const Navbar = () => {
             </ul>
             {sede && <p className="mb-3 inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-mint-100 text-mint-600 font-heading font-bold text-xs"><MapPin className="w-3.5 h-3.5" /> {sede.ciudad} · hasta {formatDate(sede.fechaFin)}</p>}
             <div className="flex flex-col gap-3 mt-2">
-              {user ? (<><Link to={profilePath} onClick={() => setOpen(false)}><Button variant="clay" size="md" className="w-full" iconLeft={<Avatar name={user.name} role={user.role} size="xs" image={isAdmin ? doctorImages.avatar : undefined} />}>{user.name}</Button></Link><Button variant="coral" size="md" className="w-full" onClick={() => { logout(); setOpen(false); }} iconLeft={<LogOut className="w-5 h-5" />}>Salir</Button></>)
-                : (<><Button href={SOCIALS.whatsapp} target="_blank" rel="noopener" variant="clay" size="md" iconLeft={<CalendarDays className="w-5 h-5" />}>Agendar cita</Button><Link to="/login" onClick={() => setOpen(false)}><Button variant="soft" size="md" className="w-full" iconLeft={<LogIn className="w-5 h-5" />}>Acceso medico</Button></Link></>)}
+              {user ? (<><Link to={profilePath} onClick={() => setOpen(false)}><Button variant="clay" size="md" className="w-full" iconLeft={<Avatar name={user.name} role={user.role} size="xs" image={isAdmin ? ct.fotos.perfil || doctorImages.avatar : undefined} />}>{user.name}</Button></Link><Button variant="coral" size="md" className="w-full" onClick={() => { logout(); setOpen(false); }} iconLeft={<LogOut className="w-5 h-5" />}>Salir</Button></>)
+                : (<><Button href={ct.waUrl} target="_blank" rel="noopener" variant="clay" size="md" iconLeft={<CalendarDays className="w-5 h-5" />}>Agendar cita</Button><Link to="/login" onClick={() => setOpen(false)}><Button variant="soft" size="md" className="w-full" iconLeft={<LogIn className="w-5 h-5" />}>Acceso medico</Button></Link></>)}
             </div>
           </motion.aside>
         </div>)}</AnimatePresence>
