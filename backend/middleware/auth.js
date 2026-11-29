@@ -1,4 +1,4 @@
-﻿const jwt = require('jsonwebtoken');
+const jwt = require('jsonwebtoken');
 const Usuario = require('../models/Usuario');
 
 const proteger = async (req, res, next) => {
@@ -34,13 +34,31 @@ const proteger = async (req, res, next) => {
             });
         }
 
+        if (req.usuario.baneado) {
+            return res.status(403).json({
+                success: false,
+                message: 'Tu cuenta ha sido suspendida. Contacta al administrador.'
+            });
+        }
+
         next();
     } catch (error) {
         return res.status(401).json({
             success: false,
-            message: 'Token inválido o expirado.'
+            message: 'Token invalido o expirado.'
         });
     }
 };
 
-module.exports = { proteger };
+// Middleware de rol: exige que req.usuario.rol === 'admin'
+const soloAdmin = function (req, res, next) {
+    if (req.usuario && req.usuario.rol === 'admin') {
+        return next();
+    }
+    return res.status(403).json({
+        success: false,
+        message: 'Acceso denegado. Se requieren permisos de administrador.'
+    });
+};
+
+module.exports = { proteger, soloAdmin };

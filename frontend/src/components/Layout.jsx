@@ -1,4 +1,4 @@
-﻿import { Outlet, Link, useLocation } from 'react-router-dom';
+import { Outlet, Link, useLocation } from 'react-router-dom';
 import { Logo } from './Logo';
 import { Menu, X, LogIn, LogOut, Calendar } from 'lucide-react';
 import { useState } from 'react';

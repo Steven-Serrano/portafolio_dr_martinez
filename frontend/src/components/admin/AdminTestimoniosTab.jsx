@@ -21,7 +21,7 @@ export const AdminTestimoniosTab = () => {
   const submit = async (e) => {
     e.preventDefault();
     if (!form.nombre.trim() || !form.texto.trim()) { push('Nombre y texto son obligatorios.', 'error'); return; }
-    if (!form.consentimiento) { push('Debes marcar el consentimiento de la familia.', 'error'); return; }
+    if (!form.consentimiento) { push('Debes marcar el consentimiento del usuario.', 'error'); return; }
     setBusy(true);
     const payload = Object.assign({}, form, { estrellas: Number(form.estrellas) });
     const r = editId ? await updateTestimonio(editId, payload) : await createTestimonio(payload);
@@ -34,8 +34,8 @@ export const AdminTestimoniosTab = () => {
   const field = 'w-full px-4 py-3 bg-cream border-2 border-sky-100 rounded-2xl font-body text-ink focus:outline-none focus:ring-2 focus:ring-sky-400';
   return (
     <div>
-      <h1 className="font-display text-2xl md:text-3xl font-bold text-ink mb-2">Testimonios de familias</h1>
-      <p className="font-body text-sm text-ink-mute mb-6">Solo se publican los que tienen consentimiento marcado y estan aprobados. Nunca inventes testimonios: carga solo experiencias reales que las familias te enviaron.</p>
+      <h1 className="font-display text-2xl md:text-3xl font-bold text-ink mb-2">Testimonios de la comunidad</h1>
+      <p className="font-body text-sm text-ink-mute mb-6">Solo se publican los que tienen consentimiento marcado y estan aprobados. Nunca inventes testimonios: carga solo experiencias reales que los usuarios te enviaron.</p>
       <form onSubmit={submit} className="clay rounded-3xl p-6 border-2 border-white space-y-4 max-w-2xl mb-8">
         <div className="grid sm:grid-cols-2 gap-4">
           <div><label className="block text-sm font-bold text-ink mb-1.5 font-heading">Nombre (ej: Marta P.)</label><input value={form.nombre} onChange={set('nombre')} className={field} /></div>
@@ -45,7 +45,7 @@ export const AdminTestimoniosTab = () => {
         <div className="grid sm:grid-cols-2 gap-4">
           <div><label className="block text-sm font-bold text-ink mb-1.5 font-heading">Estrellas</label><select value={form.estrellas} onChange={set('estrellas')} className={field}>{[5,4,3,2,1].map((n) => <option key={n} value={n}>{n} estrellas</option>)}</select></div>
           <div className="flex flex-col justify-end gap-2">
-            <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={form.consentimiento} onChange={set('consentimiento')} className="w-5 h-5 rounded text-mint-500" /><span className="font-heading font-bold text-ink text-sm">La familia dio consentimiento</span></label>
+            <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={form.consentimiento} onChange={set('consentimiento')} className="w-5 h-5 rounded text-mint-500" /><span className="font-heading font-bold text-ink text-sm">El usuario dio consentimiento</span></label>
             <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={form.aprobado} onChange={set('aprobado')} className="w-5 h-5 rounded text-sky-500" /><span className="font-heading font-bold text-ink text-sm">Publicar ahora</span></label>
           </div>
         </div>

@@ -1,7 +1,7 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-export const ProtectedRoute = ({ children, roles = ['admin'] }) => {
+export const ProtectedRoute = ({ children, roles }) => {
   const { user, loading } = useAuth();
   const location = useLocation();
 
@@ -17,9 +17,8 @@ export const ProtectedRoute = ({ children, roles = ['admin'] }) => {
   }
   if (!user) return <Navigate to="/login" state={{ from: location }} replace />;
 
-  // Si el rol no esta permitido, redirige al lugar sensato de ese rol.
-  if (!roles.includes(user.role)) {
-    return <Navigate to={user.role === 'admin' ? '/admin' : '/'} replace />;
+  if (roles && roles.length && !roles.includes(user.role)) {
+    return <Navigate to={user.role === 'admin' ? '/admin' : '/mi-cuenta'} replace />;
   }
   return children;
 };

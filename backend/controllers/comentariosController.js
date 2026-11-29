@@ -1,6 +1,6 @@
-﻿const Comentario = require('../models/Comentario');
+const Comentario = require('../models/Comentario');
 
-// @desc    Obtener comentarios de una publicación
+// @desc    Obtener comentarios de una publicacion
 // @route   GET /api/comentarios/publicacion/:id
 exports.obtenerComentarios = async (req, res) => {
     try {

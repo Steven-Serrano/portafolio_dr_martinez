@@ -111,7 +111,7 @@ export const AdminMensajesTab = () => {
                     <div>
                       <p className="font-heading font-bold text-ink text-sm">Correo enviado a tu bandeja de entrada</p>
                       <p className="font-body text-xs text-ink-soft mt-1">
-                        Este mensaje ya fue enviado a tu correo. Para responderle al paciente, abre tu Gmail y dale al botón <strong>"Responder"</strong>. El correo del paciente aparecerá automáticamente.
+                        Este mensaje ya fue enviado a tu correo. Para responderle al paciente, abre tu Gmail y dale al boton <strong>"Responder"</strong>. El correo del paciente aparecerá automaticamente.
                       </p>
                     </div>
                   </div>

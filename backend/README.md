@@ -10,12 +10,12 @@ API REST para el portafolio médico profesional.
 ## Instalación
 
 1. Instalar dependencias:
-\\\ash
+\\\bash
 npm install
 \\\
 
 2. Configurar variables de entorno:
-\\\ash
+\\\bash
 cp .env.example .env
 \\\
 
@@ -25,12 +25,12 @@ Edita \.env\ y cambia:
 - \FRONTEND_URL\: URL de tu frontend
 
 3. Iniciar MongoDB (si es local):
-\\\ash
+\\\bash
 mongod
 \\\
 
 4. Crear usuario administrador:
-\\\ash
+\\\bash
 npm run seed
 \\\
 
@@ -41,7 +41,7 @@ Credenciales admin por defecto:
 ⚠️ **CAMBIA LA CONTRASEÑA INMEDIATAMENTE**
 
 5. Iniciar servidor:
-\\\ash
+\\\bash
 npm run dev    # Desarrollo (con nodemon)
 npm start      # Producción
 \\\

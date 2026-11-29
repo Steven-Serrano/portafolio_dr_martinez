@@ -1,4 +1,4 @@
-﻿const mongoose = require('mongoose');
+const mongoose = require('mongoose');
 
 const publicacionSchema = new mongoose.Schema({
     titulo: {
@@ -56,15 +56,15 @@ const publicacionSchema = new mongoose.Schema({
             'Desarrollo y marcha',
             'Medicina del deporte',
             'Prevención',
-            'Educación médica',
+            'Educacion medica',
             'Ortopedia Infantil',
             'Traumatología',
-            'Educación al paciente',
+            'Educacion al paciente',
             'Consejos generales',
             'Investigación',
             'Noticias profesionales',
             'Videos educativos'
-        ],
+        , 'Traumatologia infantil'],
         required: true
     },
     autor: {
@@ -74,7 +74,7 @@ const publicacionSchema = new mongoose.Schema({
     },
     estado: {
         type: String,
-        enum: ['borrador', 'publicado'],
+        enum: ['borrador', 'publicado', 'Traumatologia infantil'],
         default: 'borrador'
     },
     likes: [{
@@ -101,7 +101,7 @@ const publicacionSchema = new mongoose.Schema({
     timestamps: true
 });
 
-// Generar slug automáticamente
+// Generar slug automaticamente
 publicacionSchema.pre('save', function(next) {
     if (this.isModified('titulo')) {
         this.slug = this.titulo

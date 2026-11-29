@@ -1,5 +1,5 @@
 // Bootstrap silencioso de la Fase 2. Importa todos los modulos nuevos para
-// que Vite los compile (un error de sintaxis romperiria el arranque = senal
+// que Vite los compile (un error de sintaxis romperiria el arranque = señal
 // de que la fase esta viva) y los expone en window para inspeccion en consola.
 import { DOCTOR } from '../data/doctor';
 import * as authService from '../services/authService';

@@ -1,4 +1,4 @@
-﻿const mongoose = require('mongoose');
+const mongoose = require('mongoose');
 
 const comentarioSchema = new mongoose.Schema({
     usuario: {
@@ -10,6 +10,10 @@ const comentarioSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Publicacion',
         required: true
+    },
+    avatar: {
+        type: String,
+        default: null
     },
     contenido: {
         type: String,

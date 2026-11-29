@@ -1,4 +1,4 @@
-﻿const mongoose = require('mongoose');
+const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
 const usuarioSchema = new mongoose.Schema({
@@ -37,6 +37,14 @@ const usuarioSchema = new mongoose.Schema({
         type: Boolean,
         default: true
     },
+    verificado: {
+        type: Boolean,
+        default: false
+    },
+    codigoVerificacion: String,
+    codigoExpira: Date,
+    resetToken: String,
+    resetTokenExpira: Date,
     baneado: {
         type: Boolean,
         default: false
@@ -46,6 +54,10 @@ const usuarioSchema = new mongoose.Schema({
         fecha: { type: Date, default: Date.now },
         por: { type: mongoose.Schema.Types.ObjectId, ref: 'Usuario' }
     }],
+    esGoogle: {
+        type: Boolean,
+        default: false
+    },
     avatar: {
         type: String,
         default: null

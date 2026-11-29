@@ -5,7 +5,17 @@ export const toBackendUser = function (u) {
 export const fromBackendUser = function (u) {
   if (!u) return null;
   var rol = String(u.rol || u.role || '').toLowerCase();
-  return { id: u._id || u.id, name: ((u.nombre || '') + ' ' + (u.apellido || '')).trim() || u.name || '', firstName: u.nombre, lastName: u.apellido, email: u.email, role: rol === 'admin' ? 'admin' : 'parent', avatar: u.avatar, createdAt: u.fechaRegistro || u.createdAt };
+  return { 
+    id: u._id || u.id, 
+    name: ((u.nombre || '') + ' ' + (u.apellido || '')).trim() || u.name || '', 
+    firstName: u.nombre, 
+    lastName: u.apellido, 
+    email: u.email, 
+    role: rol === 'admin' ? 'admin' : 'usuario', 
+    avatar: u.avatar, 
+    esGoogle: !!u.esGoogle, 
+    createdAt: u.fechaRegistro || u.createdAt 
+  };
 };
 export const toBackendPost = function (p) {
   return {
@@ -39,15 +49,16 @@ export const fromBackendPost = function (p) {
 };
 export const fromBackendComment = function (c) {
   if (!c) return null;
-  var autor = 'Familia'; var rol = 'parent';
-  if (c.usuario && typeof c.usuario === 'object') { autor = ((c.usuario.nombre || '') + ' ' + (c.usuario.apellido || '')).trim(); rol = c.usuario.rol === 'admin' ? 'admin' : 'parent'; }
+  var autor = 'Usuario'; var rol = 'parent'; var avatar = null;
+  if (c.usuario && typeof c.usuario === 'object') { autor = ((c.usuario.nombre || '') + ' ' + (c.usuario.apellido || '')).trim(); rol = c.usuario.rol === 'admin' ? 'admin' : 'parent'; avatar = c.usuario.avatar || null; }
+  if (!avatar && c.avatar) avatar = c.avatar;
   var replies = [];
   if (c.respuesta) {
-    var ra = 'Dr. Martinez';
-    if (c.respondidoPor && typeof c.respondidoPor === 'object') ra = ((c.respondidoPor.nombre || '') + ' ' + (c.respondidoPor.apellido || '')).trim();
-    replies.push({ id: (c._id || c.id) + '-r', authorId: c.respondidoPor, author: ra, role: 'admin', body: c.respuesta, parentId: c._id || c.id, likes: 0, myLiked: false, createdAt: c.fechaRespuesta || c.updatedAt, replies: [] });
+    var ra = 'Dr. Martinez'; var raAvatar = null;
+    if (c.respondidoPor && typeof c.respondidoPor === 'object') { ra = ((c.respondidoPor.nombre || '') + ' ' + (c.respondidoPor.apellido || '')).trim(); raAvatar = c.respondidoPor.avatar || null; }
+    replies.push({ id: (c._id || c.id) + '-r', authorId: c.respondidoPor, author: ra, role: 'admin', avatar: raAvatar, body: c.respuesta, parentId: c._id || c.id, likes: 0, myLiked: false, createdAt: c.fechaRespuesta || c.updatedAt, replies: [] });
   }
-  return { id: c._id || c.id, authorId: c.usuario, author: autor, role: rol, body: c.contenido, parentId: null, postSlug: (c.publicacion && c.publicacion.slug) || '', postTitulo: (c.publicacion && c.publicacion.titulo) || '', likes: (c.likes || []).length, myLiked: false, createdAt: c.createdAt, replies: replies };
+  return { id: c._id || c.id, authorId: c.usuario, author: autor, role: rol, avatar: avatar, body: c.contenido, parentId: null, postSlug: (c.publicacion && c.publicacion.slug) || '', postTitulo: (c.publicacion && c.publicacion.titulo) || '', likes: (c.likes || []).length, myLiked: false, createdAt: c.createdAt, replies: replies };
 };
 function inferProv(u) { if (!u) return null; if (/youtu/i.test(u)) return 'youtube'; if (/vimeo/i.test(u)) return 'vimeo'; if (/\.(mp4|webm|mov)/i.test(u)) return 'mp4'; return 'embed'; }
 function calcLectura(p) { if (p.video) return 1; if ((p.imagenes || []).length) return p.imagenes.length; return Math.max(1, Math.ceil((p.contenido || '').split(/\s+/).length / 200)); }

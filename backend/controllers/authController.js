@@ -1,4 +1,4 @@
-﻿const jwt = require('jsonwebtoken');
+const jwt = require('jsonwebtoken');
 const Usuario = require('../models/Usuario');
 
 // Generar token JWT
@@ -17,34 +17,51 @@ exports.registrar = async (req, res) => {
         // Verificar si el email ya existe
         const existeEmail = await Usuario.findOne({ email });
         if (existeEmail) {
+            if (existeEmail.esGoogle) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'GOOGLE_ACCOUNT',
+                    error: 'Este correo ya está registrado con Google. Por favor, usa el boton "Continuar con Google".'
+                });
+            }
             return res.status(400).json({
                 success: false,
                 message: 'Este correo ya está registrado.'
             });
         }
 
-        // Crear usuario
+        // Generar codigo de verificacion de 6 dígitos
+        const codigoVerificacion = Math.floor(100000 + Math.random() * 900000).toString();
+        const codigoExpira = Date.now() + 10 * 60 * 1000; // 10 minutos
+
+        // Crear usuario (verificado: false por defecto en el modelo)
         const usuario = await Usuario.create({
             nombre,
             apellido,
             email,
             password,
-            rol: 'usuario'
+            rol: 'usuario',
+            codigoVerificacion,
+            codigoExpira
         });
 
-        const token = generarToken(usuario._id);
+        // Enviar correo con el codigo
+        try {
+            const { sendMail } = require('../utils/mailer');
+            await sendMail({
+                to: usuario.email,
+                subject: 'Tu codigo de verificacion',
+                html: '<h2>Hola ' + usuario.nombre + ',</h2><p>Tu codigo de verificacion es:</p><h1 style="letter-spacing: 5px; font-size: 32px;">' + codigoVerificacion + '</h1><p>Este codigo expira en 10 minutos.</p>'
+            });
+            console.log('\n✅ Codigo de verificacion enviado a: ' + usuario.email);
+        } catch (mailError) {
+            console.error('\n❌ Error al enviar correo de verificacion:', mailError.message);
+        }
 
         res.status(201).json({
             success: true,
-            message: 'Registro exitoso.',
-            token,
-            usuario: {
-                _id: usuario._id,
-                nombre: usuario.nombre,
-                apellido: usuario.apellido,
-                email: usuario.email,
-                rol: usuario.rol
-            }
+            message: 'Registro exitoso. Revisa tu correo para verificar tu cuenta.',
+            email: usuario.email // El frontend necesita el email para redirigir a la pantalla de verificacion
         });
     } catch (error) {
         res.status(500).json({
@@ -91,6 +108,13 @@ exports.login = async (req, res) => {
             });
         }
 
+        if (!usuario.verificado) {
+            return res.status(403).json({
+                success: false,
+                message: 'Cuenta no verificada. Revisa tu correo o solicita un nuevo codigo.'
+            });
+        }
+
         const passwordCorrecta = await usuario.compararPassword(password);
 
         if (!passwordCorrecta) {
@@ -104,20 +128,22 @@ exports.login = async (req, res) => {
 
         res.json({
             success: true,
-            message: 'Inicio de sesión exitoso.',
+            message: 'Inicio de sesion exitoso.',
             token,
             usuario: {
                 _id: usuario._id,
                 nombre: usuario.nombre,
                 apellido: usuario.apellido,
                 email: usuario.email,
-                rol: usuario.rol
+                rol: usuario.rol,
+                avatar: usuario.avatar || null,
+                esGoogle: usuario.esGoogle || false
             }
         });
     } catch (error) {
         res.status(500).json({
             success: false,
-            message: 'Error en el inicio de sesión.',
+            message: 'Error en el inicio de sesion.',
             error: error.message
         });
     }
@@ -128,9 +154,13 @@ exports.login = async (req, res) => {
 exports.obtenerPerfil = async (req, res) => {
     try {
         const usuario = await Usuario.findById(req.usuario._id);
+        const obj = usuario ? usuario.toJSON() : null;
+        if (obj) {
+            if (obj.esGoogle === undefined) obj.esGoogle = false;
+        }
         res.json({
             success: true,
-            usuario
+            usuario: obj
         });
     } catch (error) {
         res.status(500).json({

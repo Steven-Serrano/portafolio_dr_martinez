@@ -2,16 +2,17 @@ import { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, Mail, User, AlertCircle, Loader2, Stethoscope, Heart, Eye, EyeOff, ArrowLeft, Sparkles } from 'lucide-react';
-import { login, register } from '../services/authService';
+import { login, register, loginWithGoogle } from '../services/authService';
 import { useAuth } from '../context/AuthContext';
 import { Logo } from '../components/Logo';
+import { GoogleLogin } from '@react-oauth/google';
 import { cn } from '../utils/cn';
 
 const emptyLogin = { email: '', password: '' };
 const emptyReg = { nombre: '', email: '', password: '', confirm: '' };
 
 export const Login = () => {
-  const [mode, setMode] = useState('login'); // 'login' | 'register'
+  const [mode, setMode] = useState('login');
   const [form, setForm] = useState(emptyLogin);
   const [reg, setReg] = useState(emptyReg);
   const [showPass, setShowPass] = useState(false);
@@ -22,7 +23,7 @@ export const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { login: authLogin, register: authRegister } = useAuth();
-  const from = location.state?.from?.pathname || '/admin';
+  const from = location.state?.from?.pathname || '/';
 
   const set = (k) => (e) => { setForm((f) => ({ ...f, [k]: e.target.value })); setError(''); };
   const setR = (k) => (e) => { setReg((f) => ({ ...f, [k]: e.target.value })); setError(''); };
@@ -34,7 +35,13 @@ export const Login = () => {
     if (res.success) {
       authLogin(res.data.user);
       navigate(res.data.user.role === 'admin' ? from : '/', { replace: true });
-    } else setError(res.error);
+    } else {
+      if (res.error && res.error.includes('GOOGLE_ACCOUNT')) {
+        setError('Este correo ya está registrado con Google. Usa el boton "Continuar con Google".');
+      } else {
+        setError(res.error);
+      }
+    }
   };
 
   const doRegister = async (e) => {
@@ -42,9 +49,25 @@ export const Login = () => {
     const res = await register(reg);
     setBusy(false);
     if (res.success) {
-      authRegister(res.data.user);
-      setOk('¡Cuenta creada! Ya puedes leer, y pronto comentar y dar like.');
-      setTimeout(() => navigate('/', { replace: true }), 1400);
+      setOk('¡Cuenta creada! Revisa tu correo para verificarla.');
+      setTimeout(() => navigate('/verificar', { state: { email: res.data.email || reg.email } }), 1400);
+    } else {
+      if (res.error && res.error.includes('GOOGLE_ACCOUNT')) {
+        setError('Este correo ya está registrado con Google. Usa el boton "Continuar con Google".');
+      } else {
+        setError(res.error);
+      }
+    }
+  };
+
+  const doGoogle = async (credentialResponse) => {
+    setError(''); setOk(''); setBusy(true);
+    const res = await loginWithGoogle(credentialResponse.credential);
+    setBusy(false);
+    if (res.success) {
+      const u = res.data.user;
+      authLogin(u);
+      navigate(u && u.role === 'admin' ? from : '/', { replace: true });
     } else setError(res.error);
   };
 
@@ -76,14 +99,14 @@ export const Login = () => {
             </h2>
             <p className="text-sky-100 font-body leading-relaxed">
               {mode === 'login'
-                ? 'El doctor gestiona publicaciones; papitos y mamás leen, comentan y dan like a los consejos.'
-                : 'Crea tu cuenta de papito o mamá para guardar tus favoritos y, muy pronto, comentar y dar like a los artículos del Dr. Martínez.'}
+                ? 'El doctor comparte consejos; pacientes y cuidadores leen, comentan y dan like a los consejos.'
+                : 'Crea tu cuenta de paciente para guardar tus favoritos y, muy pronto, comentar y dar like a los artículos del Dr. Martínez.'}
             </p>
           </div>
           <div className="relative z-10 mt-8 flex items-center gap-3 bg-white/15 backdrop-blur rounded-3xl p-4">
             <span className="grid place-items-center w-12 h-12 rounded-2xl bg-white text-sky-600"><Heart className="w-6 h-6" /></span>
             <div>
-              <p className="font-display font-bold text-white text-sm">Cuidado con método y calidez</p>
+              <p className="font-display font-bold text-white text-sm">Cuidado con metodo y calidez</p>
               <p className="text-sky-100 text-xs font-body">Ortopedia Infantil · Barranquilla</p>
             </div>
           </div>
@@ -96,7 +119,7 @@ export const Login = () => {
           {/* Tabs de rol */}
           <div className="flex gap-2 p-1.5 bg-cream rounded-2xl mb-6 border border-sky-100">
             {[{ id: 'login', label: 'Ingresar', icon: <Lock className="w-4 h-4" /> },
-              { id: 'register', label: 'Crear cuenta (papitos)', icon: <User className="w-4 h-4" /> }].map((t) => (
+              { id: 'register', label: 'Crear cuenta', icon: <User className="w-4 h-4" /> }].map((t) => (
               <button key={t.id} onClick={() => { setMode(t.id); setError(''); setOk(''); }}
                 className={cn('flex-1 inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl font-heading font-bold text-sm transition-all',
                   mode === t.id ? 'bg-sky-500 text-white shadow-clay-sm' : 'text-ink-soft hover:text-sky-600')}>
@@ -106,7 +129,7 @@ export const Login = () => {
           </div>
 
           <h1 className="font-display text-2xl font-bold text-ink mb-1">
-            {mode === 'login' ? 'Acceso médico y de familias' : 'Registro de papito / mamá'}
+            {mode === 'login' ? 'Acceso para pacientes y cuidadores' : 'Crea tu cuenta'}
           </h1>
 
           <AnimatePresence mode="wait">
@@ -136,14 +159,14 @@ export const Login = () => {
               </div>
               <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} disabled={busy}
                 className="w-full py-4 bg-sky-500 text-white rounded-2xl font-heading font-bold text-lg shadow-clay hover:shadow-glow-sky disabled:opacity-70 flex items-center justify-center gap-2">
-                {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Iniciar sesión'}
+                {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Iniciar sesion'}
               </motion.button>
             </form>
           ) : (
             <form onSubmit={doRegister} className="space-y-4">
               <div className="relative">
                 <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                <input type="text" value={reg.nombre} onChange={setR('nombre')} className={inputCls} placeholder="Tu nombre (ej: Marta, papá de Lucas)" required />
+                <input type="text" value={reg.nombre} onChange={setR('nombre')} className={inputCls} placeholder="Tu nombre completo" required />
               </div>
               <div className="relative">
                 <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
@@ -168,12 +191,44 @@ export const Login = () => {
             </form>
           )}
 
+          {/* Separador + Google */}
+          <div className="mt-6">
+            <div className="flex items-center gap-3 my-4">
+              <span className="flex-1 h-px bg-sky-100" />
+              <span className="text-xs text-ink-mute font-body">o continúa con</span>
+              <span className="flex-1 h-px bg-sky-100" />
+            </div>
+            <div className="flex justify-center">
+              <GoogleLogin
+                onSuccess={doGoogle}
+                onError={() => setError('No se pudo iniciar con Google.')}
+                theme="outline"
+                size="large"
+                shape="pill"
+                text="continue_with"
+                locale="es"
+              />
+            </div>
+            {mode === 'login' && (
+              <p className="text-center mt-4">
+                <Link to="/forgot-password" className="text-xs text-sky-600 font-heading font-bold hover:underline">
+                  ¿Olvidaste tu contraseña?
+                </Link>
+              </p>
+            )}
+          </div>
+
+          {/* Footer de cambio de modo */}
           <p className="text-center text-xs text-ink-mute mt-6 font-body">
             {mode === 'login' ? (
-              <>¿Eres papito o mamá? <button onClick={() => { setMode('register'); setError(''); }} className="text-sky-600 font-bold">Regístrate aquí</button></>
+              <>¿No tienes cuenta? <button onClick={() => { setMode('register'); setError(''); }} className="text-sky-600 font-bold">Regístrate aqui</button></>
             ) : (
-              <>¿Ya tienes cuenta? <button onClick={() => { setMode('login'); setError(''); }} className="text-sky-600 font-bold">Inicia sesión</button></>
+              <>¿Ya tienes cuenta? <button onClick={() => { setMode('login'); setError(''); }} className="text-sky-600 font-bold">Inicia sesion</button></>
             )}
+          </p>
+
+          <p className="text-center text-[11px] text-ink-mute mt-4 font-body leading-relaxed">
+            Al continuar, aceptas nuestros <Link to="/terminos" className="text-sky-600 hover:underline">Terminos y Condiciones</Link> y la <Link to="/privacidad" className="text-sky-600 hover:underline">Política de Privacidad</Link>.
           </p>
         </div>
       </motion.div>

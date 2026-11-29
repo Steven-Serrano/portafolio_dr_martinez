@@ -1,42 +1,40 @@
 const express = require('express');
 const router = express.Router();
-const upload = require('../middleware/upload');
-const { proteger } = require('../middleware/auth');
+const multer = require('multer');
+const cloudinary = require('../utils/cloudinary');
 
-router.post('/', proteger, upload.single('file'), function(req, res) {
+// Configurar multer para guardar en memoria (no en disco)
+const upload = multer({ storage: multer.memoryStorage() });
+
+router.post('/', upload.single('file'), async (req, res) => {
+  try {
     if (!req.file) {
-        return res.status(400).json({ success: false, message: 'No se recibio ningun archivo.' });
+      return res.status(400).json({ success: false, error: 'No se proporciono ningun archivo.' });
     }
-    const host = req.protocol + '://' + req.get('host');
-    const url = host + '/uploads/' + req.file.filename;
-    res.json({
-        success: true,
-        url: url,
-        filename: req.file.filename,
-        mimetype: req.file.mimetype,
-        size: req.file.size
-    });
-});
 
-router.post('/multiple', proteger, upload.array('files', 10), function(req, res) {
-    if (!req.files || req.files.length === 0) {
-        return res.status(400).json({ success: false, message: 'No se recibieron archivos.' });
-    }
-    const host = req.protocol + '://' + req.get('host');
-    const urls = req.files.map(function (f) {
-        return { url: host + '/uploads/' + f.filename, filename: f.filename, mimetype: f.mimetype };
-    });
-    res.json({ success: true, files: urls });
-});
+    // Convertir el buffer del archivo a base64 para Cloudinary
+    const b64 = Buffer.from(req.file.buffer).toString('base64');
+    const dataURI = `data:${req.file.mimetype};base64,${b64}`;
 
-router.use(function (err, req, res, next) {
-    if (err && err.code === 'LIMIT_FILE_SIZE') {
-        return res.status(413).json({ success: false, message: 'Archivo demasiado grande (max 2GB).' });
-    }
-    if (err) {
-        return res.status(400).json({ success: false, message: err.message });
-    }
-    next();
+    // Subir a Cloudinary
+    const result = await cloudinary.uploader.upload(dataURI, {
+      folder: 'dr-martinez', // Carpeta organizada en tu nube
+      resource_type: 'auto', // Detecta automaticamente si es imagen o video
+    });
+
+    console.log('\n✅ ARCHIVO SUBIDO A CLOUDINARY:');
+    console.log('   URL:', result.secure_url);
+    console.log('   Tipo:', result.resource_type);
+
+    res.json({ 
+      success: true, 
+      url: result.secure_url,
+      public_id: result.public_id 
+    });
+  } catch (error) {
+    console.error('\n❌ ERROR AL SUBIR A CLOUDINARY:', error.message);
+    res.status(500).json({ success: false, error: 'Error al subir el archivo a la nube.' });
+  }
 });
 
 module.exports = router;

@@ -44,12 +44,12 @@ export const LoginGateModal = function (props) {
                             {reason === 'comment' ? 'Únete a la conversación' : 'Dale cariño a este consejo'}
                         </h2>
                         <p className="text-center font-body text-sm text-ink-soft mb-6">
-                            Crea tu cuenta de papito o mama (es gratis) para dar like, comentar y guardar tus favoritos del Dr. Martínez.
+                            Crea tu cuenta gratis para dar like, comentar y guardar tus favoritos del Dr. Martínez.
                         </p>
                         <div className="grid grid-cols-2 gap-3">
                             <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} onClick={function () { go('login'); }}
                                 className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-sky-500 text-white font-heading font-bold shadow-clay hover:shadow-glow-sky">
-                                <LogIn className="w-4 h-4" /> Iniciar sesión
+                                <LogIn className="w-4 h-4" /> Iniciar sesion
                             </motion.button>
                             <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} onClick={function () { go('register'); }}
                                 className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-mint-500 text-white font-heading font-bold shadow-clay hover:shadow-glow-mint">

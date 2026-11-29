@@ -8,13 +8,18 @@ import { Home } from './pages/Home';
 import { Logo } from './components/Logo';
 import { Button } from './components/ui/Button';
 import { ToastProvider } from './components/ui/Toast';
+import { GoogleOAuthProvider } from '@react-oauth/google';
 
 const BlogPage       = lazy(function () { return import('./components/BlogPage'); });
 const PostDetail     = lazy(function () { return import('./pages/PostDetail'); });
 const Profile  = lazy(function () { return import('./pages/Profile'); });
 const Login          = lazy(function () { return import('./pages/Login'); });
+const ForgotPassword   = lazy(function () { return import('./pages/ForgotPassword'); });
+const ResetPassword    = lazy(function () { return import('./pages/ResetPassword'); });
+const VerificarEmail   = lazy(function () { return import('./pages/VerificarEmail'); });
 const AdminDashboard = lazy(function () { return import('./pages/AdminDashboard'); });
 const PrivacyPage    = lazy(function () { return import('./pages/PrivacyPage'); });
+const TerminosPage     = lazy(function () { return import('./pages/Terminos'); });
 const SobreMiPage    = lazy(function () { return import('./pages/SobreMiPage'); });
 const TestimoniosPage= lazy(function () { return import('./pages/TestimoniosPage'); });
 const PreguntasPage  = lazy(function () { return import('./pages/PreguntasPage'); });
@@ -49,6 +54,7 @@ const NotFound = function () {
 export default function App() {
   return (
     <ToastProvider>
+      <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
       <BrowserRouter>
         <Suspense fallback={<Loader />}>
           <Routes>
@@ -56,19 +62,21 @@ export default function App() {
               <Route path="/" element={<Home />} />
               <Route path="/blog" element={<BlogPage />} />
               <Route path="/blog/:slug" element={<PostDetail />} />
-              <Route path="/privacidad" element={<PrivacyPage />} />
+              <Route path="/privacidad" element={<PrivacyPage />} />`n              <Route path="/terminos" element={<TerminosPage />} />
               <Route path="/sobre-mi" element={<SobreMiPage />} />
               <Route path="/testimonios" element={<TestimoniosPage />} />
               <Route path="/preguntas" element={<PreguntasPage />} />
               <Route path="/contacto" element={<ContactoPage />} />
-              <Route path="/mi-cuenta" element={<ProtectedRoute roles={['parent', 'admin']}><Profile /></ProtectedRoute>} />
+              <Route path="/mi-cuenta" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
             </Route>
-            <Route path="/login" element={<Login />} />
-            <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
+            <Route path="/login" element={<Login />} />`n            <Route path="/forgot-password" element={<ForgotPassword />} />`n            <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/verificar" element={<VerificarEmail />} />
+            <Route path="/admin" element={<ProtectedRoute roles={["admin"]}><AdminDashboard /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
       </BrowserRouter>
+      </GoogleOAuthProvider>
     </ToastProvider>
   );
 }

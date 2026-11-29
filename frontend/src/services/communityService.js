@@ -16,8 +16,8 @@ function seedState(){
   const state={
     likedBy:{p1:[fp[0],fp[1],fp[2],fp[3]],p2:[fp[0],fp[4]],p3:[fp[1],fp[2],fp[3],fp[4],fp[0]],p4:[fp[2]],p5:[fp[1],fp[3]]},
     comments:{
-      p1:[mk({authorId:fp[0],author:'Marta, mamá de Mateo',role:'parent',body:'Doctor, ¿desde qué edad se puede empezar el Ponseti?',createdAt:new Date(now-3*day).toISOString(),likes:4,likedBy:[fp[1],fp[2]],postSlug:'metodo-ponseti-pie-equinovaro',postTitulo:'El método Ponseti',replies:[mk({authorId:'admin-1',author:'Dr. José Ignacio Martínez',role:'admin',body:'Lo ideal es empezar en los primeros días de vida.',createdAt:new Date(now-3*day+3600000).toISOString(),likes:6,likedBy:[fp[0],fp[1],fp[3]]})]}),
-           mk({authorId:fp[4],author:'Sofía, papá de Valeria',role:'parent',body:'Nos funcionó perfecto. La férula fue lo más difícil pero valió la pena.',createdAt:new Date(now-day).toISOString(),likes:2,likedBy:[fp[0]]})],
+      p1:[mk({authorId:fp[0],author:'Marta, mamá de Mateo',role:'parent',body:'Doctor, ¿desde qué edad se puede empezar el Ponseti?',createdAt:new Date(now-3*day).toISOString(),likes:4,likedBy:[fp[1],fp[2]],postSlug:'metodo-ponseti-pie-equinovaro',postTitulo:'El metodo Ponseti',replies:[mk({authorId:'admin-1',author:'Dr. José Ignacio Martínez',role:'admin',body:'Lo ideal es empezar en los primeros días de vida.',createdAt:new Date(now-3*day+3600000).toISOString(),likes:6,likedBy:[fp[0],fp[1],fp[3]]})]}),
+           mk({authorId:fp[4],author:'Sofía, papá de Valeria',role:'parent',body:'Nos funcionó perfecto. La ferula fue lo mas dificil pero valió la pena.',createdAt:new Date(now-day).toISOString(),likes:2,likedBy:[fp[0]]})],
       p3:[mk({authorId:fp[1],author:'Carlos, papá de Nicolás',role:'parent',body:'Las fotos ayudan mucho a entender que no es de un día.',createdAt:new Date(now-2*day).toISOString(),likes:3,likedBy:[fp[2]]})],
       p4:[mk({authorId:fp[3],author:'Andrés, papá de Emilia',role:'parent',body:'Emilia se fracturó la muñeca. Leyendo esto entendí por qué el yeso fue distinto.',createdAt:new Date(now-4*day).toISOString(),likes:5,likedBy:[fp[0],fp[4]]})],
     },
@@ -53,7 +53,7 @@ export async function getComments(publicacionId){
     try{
       const{data}=await api.get('/comentarios',{params:{publicacion:publicacionId}});
       const items=data.comentarios||data.data||data;
-      return{success:true,data:Array.isArray(items)?items.map(c=>fromBackendComment(c)):[]};
+      return{success:true,data:Array.isArray(items)?items.map(c=>{const n=fromBackendComment(c);if(!n.avatar){n.avatar=c.avatar||(c.usuario&&c.usuario.avatar)||(c.autor&&c.autor.avatar)||null;}return n;}):[]};
     }catch(e){return{success:false,error:e.message};}
   }
   await new Promise(r=>setTimeout(r,300));
@@ -69,10 +69,10 @@ export async function addComment(publicacionId,body,parentId,meta={}){
   }
   await new Promise(r=>setTimeout(r,450));
   try{const u=requireUser(),texto=(body||'').trim();
-    if(texto.length<2)return{success:false,error:'Escribe algo más largo.'};
+    if(texto.length<2)return{success:false,error:'Escribe algo mas largo.'};
     if(texto.length>1000)return{success:false,error:'Demasiado largo (max 1000).'};
     const s=loadState(),list=s.comments[publicacionId]||(s.comments[publicacionId]=[]);
-    const nodo={id:uid('c'),authorId:u.id,author:u.name||'Papito',role:u.role||'parent',body:texto,createdAt:new Date().toISOString(),likes:0,likedBy:[],parentId:parentId||null,postSlug:meta.slug||'',postTitulo:meta.titulo||'',replies:[]};
+    const nodo={id:uid('c'),authorId:u.id,author:u.name||'Usuario',role:u.role||'parent',avatar:u.avatar||null,body:texto,createdAt:new Date().toISOString(),likes:0,likedBy:[],parentId:parentId||null,postSlug:meta.slug||'',postTitulo:meta.titulo||'',replies:[]};
     if(parentId){const parent=findNode(list,parentId);if(parent){parent.replies=parent.replies||[];parent.replies.push(nodo);}else list.push(nodo);}else{list.unshift(nodo);}
     saveState(s);return{success:true,data:decorate(nodo,u)};
   }catch(e){return{success:false,code:e.code,error:e.message};}

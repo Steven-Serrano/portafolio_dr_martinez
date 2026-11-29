@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { motion, useTransform } from 'framer-motion';
 import doctorImages from '../assets/doctorImages';
 import { CalendarDays, ArrowRight, ShieldCheck, GraduationCap, HeartPulse } from 'lucide-react';
@@ -57,13 +58,13 @@ export const Hero = () => {
               className="mt-7 text-lg md:text-xl text-ink-soft max-w-xl mx-auto lg:mx-0 text-pretty leading-relaxed">{DOCTOR.perfil.resumenCorto}</motion.p>
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.65 }}
               className="mt-9 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-              <Button href={ct.waUrl} target="_blank" rel="noopener" variant="clay" size="lg" iconLeft={<CalendarDays className="w-5 h-5" />}>Agendar valoración</Button>
+              <Link to="/contacto"><Button variant="clay" size="lg" iconLeft={<CalendarDays className="w-5 h-5" />}>Agendar valoracion</Button></Link>
               <Button href="#especialidades" variant="soft" size="lg" iconRight={<ArrowRight className="w-5 h-5" />}>Ver especialidades</Button>
             </motion.div>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.85 }}
               className="mt-10 flex flex-wrap gap-x-6 gap-y-3 justify-center lg:justify-start text-sm font-body text-ink-mute">
               <span className="inline-flex items-center gap-2"><GraduationCap className="w-4 h-4 text-sky-500" /> UFRJ · Brasil</span>
-              <span className="inline-flex items-center gap-2"><HeartPulse className="w-4 h-4 text-coral-400" /> Método Ponseti</span>
+              <span className="inline-flex items-center gap-2"><HeartPulse className="w-4 h-4 text-coral-400" /> Metodo Ponseti</span>
               <span className="inline-flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-mint-500" /> AO Faculty</span>
             </motion.div>
           </div>
@@ -79,7 +80,7 @@ export const Hero = () => {
               </motion.div>
               <motion.div style={{ x: xNeg, y: yNeg }} className="absolute -bottom-5 -left-4 clay px-4 py-3 rounded-2xl flex items-center gap-2 animate-float-slow">
                 <span className="grid place-items-center w-9 h-9 rounded-xl bg-mint-400 text-white"><HeartPulse className="w-5 h-5" /></span>
-                <div className="leading-none"><p className="font-display font-bold text-ink text-sm">Ponseti</p><p className="font-body text-[10px] text-ink-mute">corrección sin cirugía</p></div>
+                <div className="leading-none"><p className="font-display font-bold text-ink text-sm">Ponseti</p><p className="font-body text-[10px] text-ink-mute">correccion sin cirugia</p></div>
               </motion.div>
             </motion.div>
             <motion.div style={{ x: xHard, y: yHard }} className="absolute -top-8 -left-6 w-20 h-20 hidden md:block animate-wiggle" aria-hidden="true">

@@ -1,11 +1,14 @@
 const express = require('express');
 const router = express.Router();
 const Usuario = require('../models/Usuario');
+const upload = require('../middleware/upload');
+const cloudinary = require('../utils/cloudinary');
+const fs = require('fs');
 const Publicacion = require('../models/Publicacion');
 const Comentario = require('../models/Comentario');
 const { proteger } = require('../middleware/auth');
 
-// Guard de admin definido AQUI mismo (no depende de middleware/admin.js)
+// Guard de admin definido Aqui mismo (no depende de middleware/admin.js)
 function soloAdmin(req, res, next) {
     if (!req.usuario || req.usuario.rol !== 'admin') {
         return res.status(403).json({
@@ -56,7 +59,10 @@ router.get('/me', proteger, async (req, res) => {
     try {
         const usuario = await Usuario.findById(req.usuario._id).select('-password');
         if (!usuario) return res.status(404).json({ success: false, message: 'Usuario no encontrado.' });
-        res.json({ success: true, usuario: usuario });
+        // Asegurar que esGoogle siempre viaje (fallback a false)
+        const obj = usuario.toJSON();
+        if (obj.esGoogle === undefined) obj.esGoogle = false;
+        res.json({ success: true, usuario: obj });
     } catch (error) {
         res.status(500).json({ success: false, message: error.message });
     }
@@ -91,9 +97,12 @@ router.put('/me', proteger, async (req, res) => {
         }
 
         if (passwordNueva) {
-            if (!passwordActual) return res.status(400).json({ success: false, message: 'Para cambiar la contraseña escribe tu contraseña actual.' });
-            const ok = await usuario.compararPassword(passwordActual);
-            if (!ok) return res.status(400).json({ success: false, message: 'La contraseña actual no es correcta.' });
+            // Si es cuenta Google, no pedimos contraseña actual (ya probó identidad al loguearse)
+            if (!usuario.esGoogle) {
+                if (!passwordActual) return res.status(400).json({ success: false, message: 'Para cambiar la contraseña escribe tu contraseña actual.' });
+                const ok = await usuario.compararPassword(passwordActual);
+                if (!ok) return res.status(400).json({ success: false, message: 'La contraseña actual no es correcta.' });
+            }
             if (passwordNueva.length < 6) return res.status(400).json({ success: false, message: 'La nueva contraseña debe tener al menos 6 caracteres.' });
             usuario.password = passwordNueva;
         }
@@ -103,5 +112,91 @@ router.put('/me', proteger, async (req, res) => {
     } catch (error) {
         res.status(500).json({ success: false, message: error.message });
     }
+});
+// SUBIR AVATAR: POST /api/usuarios/avatar
+router.post('/avatar', proteger, upload.single('avatar'), async (req, res) => {
+    try {
+        if (!req.file) return res.status(400).json({ success: false, message: 'No se recibio ninguna imagen.' });
+        
+        const usuario = await Usuario.findById(req.usuario._id);
+        if (!usuario) return res.status(404).json({ success: false, message: 'Usuario no encontrado.' });
+        
+        // Si ya tenia avatar, borrarlo de Cloudinary
+        if (usuario.avatar) {
+            try {
+                const publicId = usuario.avatar.split('/').pop().split('.')[0];
+                // Intentar borrar con la carpeta "avatares"
+                await cloudinary.uploader.destroy('avatares/' + publicId);
+            } catch (e) { /* ignorar si no existe */ }
+        }
+        
+        // Subir a Cloudinary en carpeta "avatares"
+        const result = await cloudinary.uploader.upload(req.file.path, {
+            folder: 'avatares',
+            transformation: [
+                { width: 400, height: 400, crop: 'fill', gravity: 'face' },
+                { quality: 'auto', fetch_format: 'auto' }
+            ]
+        });
+        
+        // Borrar archivo temporal local
+        fs.unlinkSync(req.file.path);
+        
+        usuario.avatar = result.secure_url;
+        await usuario.save();
+        
+        res.json({ success: true, avatar: usuario.avatar, usuario: usuario.toJSON() });
+    } catch (error) {
+        if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+        res.status(500).json({ success: false, message: error.message });
+    }
+});
+// BANEAR USUARIO (solo admin): PUT /api/usuarios/:id/ban
+router.put('/:id/ban', proteger, soloAdmin, async (req, res) => {
+    try {
+        const u = await Usuario.findById(req.params.id);
+        if (!u) return res.status(404).json({ success: false, message: 'Usuario no encontrado.' });
+        if (u._id.equals(req.usuario._id)) return res.status(400).json({ success: false, message: 'No puedes banear tu propia cuenta.' });
+        u.baneado = true;
+        await u.save();
+        res.json({ success: true, message: 'Usuario baneado.' });
+    } catch (error) { res.status(500).json({ success: false, message: error.message }); }
+});
+
+// DESBANEAR USUARIO (solo admin): PUT /api/usuarios/:id/unban
+router.put('/:id/unban', proteger, soloAdmin, async (req, res) => {
+    try {
+        const u = await Usuario.findById(req.params.id);
+        if (!u) return res.status(404).json({ success: false, message: 'Usuario no encontrado.' });
+        u.baneado = false;
+        await u.save();
+        res.json({ success: true, message: 'Usuario recuperado.' });
+    } catch (error) { res.status(500).json({ success: false, message: error.message }); }
+});
+
+// REGISTRAR INFRACCION (solo admin): POST /api/usuarios/:id/infracciones
+router.post('/:id/infracciones', proteger, soloAdmin, async (req, res) => {
+    try {
+        const { motivo } = req.body || {};
+        if (!motivo || !motivo.trim()) return res.status(400).json({ success: false, message: 'El motivo es obligatorio.' });
+        const u = await Usuario.findById(req.params.id);
+        if (!u) return res.status(404).json({ success: false, message: 'Usuario no encontrado.' });
+        u.infracciones.push({ motivo: motivo.trim(), fecha: new Date(), por: req.usuario._id });
+        await u.save();
+        res.json({ success: true, message: 'Infraccion registrada.', infracciones: u.infracciones });
+    } catch (error) { res.status(500).json({ success: false, message: error.message }); }
+});
+
+// ELIMINAR USUARIO (solo admin): DELETE /api/usuarios/:id
+router.delete('/:id', proteger, soloAdmin, async (req, res) => {
+    try {
+        const u = await Usuario.findById(req.params.id);
+        if (!u) return res.status(404).json({ success: false, message: 'Usuario no encontrado.' });
+        if (u._id.equals(req.usuario._id)) return res.status(400).json({ success: false, message: 'No puedes eliminar tu propia cuenta.' });
+        if (u.rol === 'admin') return res.status(400).json({ success: false, message: 'No puedes eliminar a otro administrador.' });
+        await Comentario.deleteMany({ usuario: u._id });
+        await Usuario.deleteOne({ _id: u._id });
+        res.json({ success: true, message: 'Usuario y sus comentarios eliminados.' });
+    } catch (error) { res.status(500).json({ success: false, message: error.message }); }
 });
 module.exports = router;

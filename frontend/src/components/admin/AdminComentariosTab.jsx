@@ -30,7 +30,7 @@ export const AdminComentariosTab = () => {
     setBusyId(c._id);
     const r = await responderComentario(c._id, replyText.trim());
     setBusyId(null);
-    if (r.success) { push('Respuesta publicada. La familia la vera en el hilo.', 'ok'); setReplyText(''); setReplyFor(null); load(); }
+    if (r.success) { push('Respuesta publicada. El usuario la vera en el hilo.', 'ok'); setReplyText(''); setReplyFor(null); load(); }
     else push(r.error, 'error');
   };
 
@@ -50,7 +50,7 @@ export const AdminComentariosTab = () => {
       <div className="flex items-end justify-between flex-wrap gap-4 mb-6">
         <div>
           <h1 className="font-display text-2xl md:text-3xl font-bold text-ink mb-1">Comentarios de la comunidad</h1>
-          <p className="font-body text-sm text-ink-mute">Revisa, responde y modera lo que escriben las familias.</p>
+          <p className="font-body text-sm text-ink-mute">Revisa, responde y modera lo que escriben los usuarios.</p>
         </div>
         <div className="flex gap-3">
           <div className="clay rounded-2xl px-4 py-3 border-2 border-white flex items-center gap-3">
@@ -68,7 +68,7 @@ export const AdminComentariosTab = () => {
         <div className="clay rounded-3xl p-12 text-center border-2 border-white">
           <MessageCircle className="w-9 h-9 text-ink-mute mx-auto mb-3" />
           <p className="font-heading font-bold text-ink">Aun no hay comentarios</p>
-          <p className="font-body text-sm text-ink-mute mt-1">Cuando las familias comenten, apareceran aqui para responderles.</p>
+          <p className="font-body text-sm text-ink-mute mt-1">Cuando los usuarios comenten, apareceran aqui para responderles.</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -80,7 +80,7 @@ export const AdminComentariosTab = () => {
                 <motion.div key={c._id} layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }}
                   className="clay rounded-3xl p-5 border-2 border-white">
                   <div className="flex gap-3">
-                    <Avatar name={(autor.nombre || 'Papito') + ' ' + (autor.apellido || '')} role={autor.rol === 'admin' ? 'admin' : 'parent'} size="sm" />
+                    <Avatar name={(autor.nombre || 'Usuario') + ' ' + (autor.apellido || '')} role={autor.rol === 'admin' ? 'admin' : 'parent'} size="sm" image={autor.avatar} />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <p className="font-heading font-bold text-ink text-sm">{autor.nombre} {autor.apellido}</p>

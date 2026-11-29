@@ -45,6 +45,11 @@ app.use('/api/publicaciones', require('./routes/publicaciones'));
 app.use('/api/comentarios', require('./routes/comentarios'));
 app.use('/api/contacto', require('./routes/contacto'));
 app.use('/api/testimonios', require('./routes/testimonios'));
+app.use('/api/auth', require('./routes/verificacion'));
+app.use('/api/auth', require('./routes/googleAuth'));
+app.use('/api/auth', require('./routes/forgotPassword'));
+// Blindaje: maximo UN usuario con rol admin en toda la base de datos
+require('./models/Usuario').collection.createIndex({ rol: 1 }, { unique: true, partialFilterExpression: { rol: 'admin' } }).catch(function (e) { console.log('Indice admin unico:', e.message); });
 app.use('/api/uploads', require('./routes/uploads'));
 app.use('/api/admin', require('./routes/admin'));
 app.use('/api/configuracion', require('./routes/configuracion'));

@@ -16,13 +16,13 @@ export const TestimoniosSection = () => {
   return (
     <section id="testimonios" className="relative bg-gradient-to-b from-paper to-cream py-20 md:py-28 overflow-hidden grain">
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionTitle eyebrow="Familias reales" eyebrowTone="mint" title="Lo que dicen" highlight="papas y mamas" subtitle="Experiencias compartidas con consentimiento explicito de cada familia. Sin filtros ni promesas." />
+        <SectionTitle eyebrow="Experiencias reales" eyebrowTone="mint" title="Lo que dicen" highlight="cuidadores" subtitle="Experiencias compartidas con consentimiento explicito de cada usuario. Sin filtros ni promesas." />
         {loading ? <div className="mt-12 grid md:grid-cols-3 gap-6">{[0,1,2].map((i) => <div key={i} className="clay rounded-3xl h-56 shimmer" />)}</div> :
           items.length === 0 ? (
             <div className="mt-12 clay rounded-3xl p-10 border-2 border-white text-center max-w-2xl mx-auto">
               <span className="grid place-items-center w-14 h-14 mx-auto rounded-2xl bg-mint-100 text-mint-600 mb-4"><MessageCircleHeart className="w-7 h-7" /></span>
               <h3 className="font-display font-bold text-ink text-xl mb-2">Aun no hay testimonios publicados</h3>
-              <p className="font-body text-sm text-ink-soft mb-6">Cuando una familia quiera compartir su experiencia y nos de su consentimiento, la publicaremos aqui. Mientras tanto, puedes escribirnos con confianza.</p>
+              <p className="font-body text-sm text-ink-soft mb-6">Cuando un usuario quiera compartir su experiencia y nos de su consentimiento, la publicaremos aqui. Mientras tanto, puedes escribirnos con confianza.</p>
               <Button href={ct.waUrl} target="_blank" rel="noopener" variant="clay">Compartir mi experiencia</Button>
             </div>
           ) : (

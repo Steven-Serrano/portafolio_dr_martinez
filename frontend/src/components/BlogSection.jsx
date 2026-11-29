@@ -15,7 +15,7 @@ export const BlogSection = () => {
   return (
     <section id="blog" className="relative bg-cream py-20 md:py-28 overflow-hidden grain">
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionTitle eyebrow="Blog del consultorio" eyebrowTone="sky" title="Consejos que" highlight="cuidan a tus hijos" subtitle="Articulos, videos y galerias para padres: criterio medico explicado con palabras sencillas." />
+        <SectionTitle eyebrow="Blog del consultorio" eyebrowTone="sky" title="Consejos que" highlight="cuidan a tus hijos" subtitle="Articulos, videos y galerias para cuidadores: criterio medico explicado con palabras sencillas." />
         <div className="mt-12 grid md:grid-cols-3 gap-8">
           {loading ? [0,1,2].map((i) => <div key={i} className="clay rounded-3xl overflow-hidden border-2 border-white"><div className="h-48 shimmer" /><div className="p-6 space-y-3"><div className="h-5 w-3/4 rounded shimmer" /><div className="h-4 w-full rounded shimmer" /></div></div>) :
             posts.map((p, i) => {

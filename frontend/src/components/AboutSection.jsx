@@ -27,9 +27,9 @@ export const AboutSection = () => {
   const ct = useContacto();
   const pubsVisibles = TRAYECTORIA.publicaciones.filter((p)=>p.estado!=='retractado').length;
   const stats=[
-    {value:DOCTOR.perfil.aniosExperiencia,suffix:'+',label:'Años de experiencia clínica',icon:<Stethoscope className="w-4 h-4"/>},
-    {value:DOCTOR.perfil.aniosDocencia,suffix:'+',label:'Años formando médicos',icon:<GraduationCap className="w-4 h-4"/>},
-    {value:TRAYECTORIA.sociedades.length,label:'Sociedades científicas',icon:<Users className="w-4 h-4"/>},
+    {value:DOCTOR.perfil.aniosExperiencia,suffix:'+',label:'Años de experiencia clinica',icon:<Stethoscope className="w-4 h-4"/>},
+    {value:DOCTOR.perfil.aniosDocencia,suffix:'+',label:'Años formando medicos',icon:<GraduationCap className="w-4 h-4"/>},
+    {value:TRAYECTORIA.sociedades.length,label:'Sociedades cientificas',icon:<Users className="w-4 h-4"/>},
     {value:TRAYECTORIA.premios.length,label:'Reconocimientos IOCIM',icon:<Trophy className="w-4 h-4"/>},
     {value:pubsVisibles,label:'Publicaciones y ponencias',icon:<Newspaper className="w-4 h-4"/>},
     {value:2,label:'Países de formación',icon:<Globe className="w-4 h-4"/>},
@@ -58,11 +58,11 @@ export const AboutSection = () => {
             </motion.div>
           </motion.div>
           <div className="lg:col-span-7">
-            <SectionTitle align="left" eyebrow="Sobre mí" eyebrowTone="mint" title="El médico detrás" highlight="de los ositos"/>
+            <SectionTitle align="left" eyebrow="Sobre mí" eyebrowTone="mint" title="El medico detrás" highlight="de los ositos"/>
             <motion.div initial={{opacity:0,y:18}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:0.15}}
               className="mt-6 space-y-4 text-ink-soft font-body leading-relaxed text-base md:text-lg text-pretty">
               <p>{DOCTOR.perfil.resumen}</p>
-              <p>Miembro titular de la <strong className="text-ink">SCCOT</strong>, la <strong className="text-ink">SOCOIN</strong> y la <strong className="text-ink">SOCOT</strong>, y <strong className="text-ink">Faculty de AO Trauma</strong>. Con experiencia editorial en revistas nacionales e internacionales de ortopedia, traumatología y educación médica.</p>
+              <p>Miembro titular de la <strong className="text-ink">SCCOT</strong>, la <strong className="text-ink">SOCOIN</strong> y la <strong className="text-ink">SOCOT</strong>, y <strong className="text-ink">Faculty de AO Trauma</strong>. Con experiencia editorial en revistas nacionales e internacionales de ortopedia, traumatología y educacion medica.</p>
             </motion.div>
             <motion.blockquote initial={{opacity:0,scale:0.96}} whileInView={{opacity:1,scale:1}} viewport={{once:true}} transition={{delay:0.25,type:'spring',stiffness:120,damping:16}}
               className="relative mt-8 clay rounded-3xl p-6 pl-14 border-2 border-white">

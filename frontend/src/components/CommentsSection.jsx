@@ -21,7 +21,7 @@ function CommentNode({ node, depth, onReply, onLike, submitting }) {
   return (
     <motion.div layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
       className={cn('flex gap-3', depth > 0 && 'ml-5 md:ml-9 pl-4 border-l-2 border-sky-100')}>
-      <Avatar name={node.author} role={node.role} size={depth > 0 ? 'sm' : 'md'} />
+      <Avatar name={node.author} role={node.role} size={depth > 0 ? 'sm' : 'md'} image={node.avatar || node.usuario?.avatar} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="font-heading font-bold text-ink text-sm truncate max-w-[16rem]">{node.author}</span>
@@ -73,8 +73,23 @@ function CommentNode({ node, depth, onReply, onLike, submitting }) {
 
 export const CommentsSection = ({ comments, loading, error, submitting, currentUser, onSubmit, onLike, onRequireAuth, reload }) => {
   const [text, setText] = useState('');
+  const [submitError, setSubmitError] = useState('');
   const count = comments.reduce((acc, c) => acc + 1 + (c.replies ? c.replies.length : 0), 0);
-  const submit = (e) => { e.preventDefault(); if (!currentUser) { onRequireAuth('comment'); return; } const t = text.trim(); if (!t) return; onSubmit(t, null); setText(''); };
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!currentUser) { onRequireAuth('comment'); return; }
+    const t = text.trim();
+    if (!t) return;
+    setSubmitError('');
+    // onSubmit retorna { ok, error } desde useCommunity
+    const res = await onSubmit(t, null);
+    if (res && !res.ok && res.error) {
+      setSubmitError(res.error);
+    } else {
+      setText('');
+    }
+  };
 
   return (
     <section className="mt-12">
@@ -82,32 +97,39 @@ export const CommentsSection = ({ comments, loading, error, submitting, currentU
         <span className="grid place-items-center w-11 h-11 rounded-2xl bg-sky-100 text-sky-600 shadow-clay-inset"><MessageCircle className="w-5 h-5" /></span>
         <div>
           <h2 className="font-display font-bold text-ink text-xl leading-none">Comentarios</h2>
-          <p className="font-body text-xs text-ink-mute mt-1">{loading ? 'cargando...' : count + ' ' + pluralize(count, 'participacion', 'participaciones') + ' de familias'}</p>
+          <p className="font-body text-xs text-ink-mute mt-1">{loading ? 'cargando...' : count + ' ' + pluralize(count, 'participacion', 'participaciones') + ' de la comunidad'}</p>
         </div>
       </div>
 
       {currentUser ? (
-        <form onSubmit={submit} className="clay rounded-3xl p-4 border-2 border-white mb-8 flex gap-3">
-          <Avatar name={currentUser.name} role={currentUser.role} size="md" />
-          <div className="flex-1">
-            <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={1000}
-              placeholder={'Comparte tu experiencia o pregunta, ' + ((currentUser.name || 'papito').split(' ')[0]) + '...'}
-              className="w-full px-4 py-3 bg-cream border-2 border-sky-100 rounded-2xl font-body text-sm resize-none focus:outline-none focus:ring-2 focus:ring-sky-400" />
-            <div className="mt-2 flex items-center justify-between">
-              <span className="text-[11px] font-body text-ink-mute">{text.length}/1000</span>
-              <motion.button type="submit" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} disabled={submitting || !text.trim()}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-sky-500 text-white font-heading font-bold text-sm shadow-clay-sm hover:shadow-clay disabled:opacity-60">
-                {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Send className="w-4 h-4" /> Publicar</>}
-              </motion.button>
+        <>
+          {submitError && (
+            <div className="clay rounded-2xl p-4 border-2 border-coral-200 bg-coral-50 mb-4">
+              <p className="font-body text-sm text-coral-700 font-bold">⚠️ {submitError}</p>
             </div>
-          </div>
-        </form>
+          )}
+          <form onSubmit={submit} className="clay rounded-3xl p-4 border-2 border-white mb-8 flex gap-3">
+            <Avatar name={currentUser.name} role={currentUser.role} size="md" image={currentUser.avatar} />
+            <div className="flex-1">
+              <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={1000}
+                placeholder={'Comparte tu experiencia o pregunta, ' + ((currentUser.name || 'usuario').split(' ')[0]) + '...'}
+                className="w-full px-4 py-3 bg-cream border-2 border-sky-100 rounded-2xl font-body text-sm resize-none focus:outline-none focus:ring-2 focus:ring-sky-400" />
+              <div className="mt-2 flex items-center justify-between">
+                <span className="text-[11px] font-body text-ink-mute">{text.length}/1000</span>
+                <motion.button type="submit" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} disabled={submitting || !text.trim()}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-sky-500 text-white font-heading font-bold text-sm shadow-clay-sm hover:shadow-clay disabled:opacity-60">
+                  {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Send className="w-4 h-4" /> Publicar</>}
+                </motion.button>
+              </div>
+            </div>
+          </form>
+        </>
       ) : (
         <div className="clay rounded-3xl p-6 border-2 border-white mb-8 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
           <span className="grid place-items-center w-12 h-12 rounded-2xl bg-mint-100 text-mint-600 shrink-0"><MessageCircle className="w-6 h-6" /></span>
           <div className="flex-1">
             <p className="font-heading font-bold text-ink">¿Tienes una duda o experiencia?</p>
-            <p className="font-body text-sm text-ink-soft">Inicia sesión como papito o mama para unirte a la conversación.</p>
+            <p className="font-body text-sm text-ink-soft">Inicia sesion para unirte a la conversación.</p>
           </div>
           <button onClick={() => onRequireAuth('comment')} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-sky-500 text-white font-heading font-bold text-sm shadow-clay-sm hover:shadow-clay shrink-0"><LogIn className="w-4 h-4" /> Entrar</button>
         </div>
@@ -129,7 +151,7 @@ export const CommentsSection = ({ comments, loading, error, submitting, currentU
         <div className="clay rounded-3xl p-10 text-center border-2 border-white">
           <MessageCircle className="w-9 h-9 text-ink-mute mx-auto mb-3" />
           <p className="font-heading font-bold text-ink">Se el primero en comentar</p>
-          <p className="font-body text-sm text-ink-mute mt-1">Tu experiencia puede ayudar a otra familia.</p>
+          <p className="font-body text-sm text-ink-mute mt-1">Tu experiencia puede ayudar a otra persona.</p>
         </div>
       ) : (
         <div className="space-y-6">

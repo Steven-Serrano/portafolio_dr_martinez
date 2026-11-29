@@ -3,7 +3,7 @@ import { ENV } from '../config/env';
 
 // Mocks minimos para modo demo (USE_MOCK=true)
 let MOCK_USUARIOS = [
-  { _id: 'p-demo', nombre: 'Familia', apellido: 'Ejemplo', email: 'papa@demo.com', rol: 'usuario', baneado: false, infracciones: [], createdAt: new Date().toISOString() },
+  { _id: 'p-demo', nombre: 'Usuario', apellido: 'Ejemplo', email: 'usuario@demo.com', rol: 'usuario', baneado: false, infracciones: [], createdAt: new Date().toISOString() },
   { _id: 'p-2', nombre: 'Marta', apellido: 'Perez', email: 'marta@demo.com', rol: 'usuario', baneado: false, infracciones: [{ motivo: 'Spam en comentarios', fecha: new Date().toISOString() }], createdAt: new Date().toISOString() }
 ];
 let MOCK_SEDES = [
@@ -13,38 +13,38 @@ let MOCK_COMENTARIOS = [];
 
 export async function getUsuarios() {
   if (ENV.USE_MOCK) return { success: true, data: MOCK_USUARIOS.slice() };
-  try { const r = await api.get('/admin/usuarios'); return { success: true, data: r.data.items || [] }; }
+  try { const r = await api.get('/usuarios'); return { success: true, data: r.data.usuarios || [] }; }
   catch (e) { return { success: false, error: e.message }; }
 }
 export async function setBan(id, baneado) {
   if (ENV.USE_MOCK) { const u = MOCK_USUARIOS.find(x => x._id === id); if (u) u.baneado = baneado; return { success: true }; }
-  try { await api.put('/admin/usuarios/' + id + (baneado ? '/ban' : '/unban')); return { success: true }; }
+  try { await api.put('/usuarios/' + id + (baneado ? '/ban' : '/unban')); return { success: true }; }
   catch (e) { return { success: false, error: e.message }; }
 }
 export async function addInfraccion(id, motivo) {
   if (ENV.USE_MOCK) { const u = MOCK_USUARIOS.find(x => x._id === id); if (u) u.infracciones.push({ motivo: motivo, fecha: new Date().toISOString() }); return { success: true }; }
-  try { await api.post('/admin/usuarios/' + id + '/infracciones', { motivo: motivo }); return { success: true }; }
+  try { await api.post('/usuarios/' + id + '/infracciones', { motivo: motivo }); return { success: true }; }
   catch (e) { return { success: false, error: e.message }; }
 }
 export async function deleteUsuario(id) {
   if (ENV.USE_MOCK) { MOCK_USUARIOS = MOCK_USUARIOS.filter(x => x._id !== id); return { success: true }; }
-  try { await api.delete('/admin/usuarios/' + id); return { success: true }; }
+  try { await api.delete('/usuarios/' + id); return { success: true }; }
   catch (e) { return { success: false, error: e.message }; }
 }
 
 export async function getComentariosAdmin() {
   if (ENV.USE_MOCK) return { success: true, data: MOCK_COMENTARIOS.slice() };
-  try { const r = await api.get('/admin/comentarios'); return { success: true, data: r.data.items || [] }; }
+  try { const r = await api.get('/comentarios'); return { success: true, data: r.data.comentarios || [] }; }
   catch (e) { return { success: false, error: e.message }; }
 }
 export async function responderComentario(id, respuesta) {
   if (ENV.USE_MOCK) return { success: true };
-  try { await api.post('/admin/comentarios/' + id + '/responder', { respuesta: respuesta }); return { success: true }; }
+  try { await api.post('/comentarios/' + id + '/responder', { respuesta: respuesta }); return { success: true }; }
   catch (e) { return { success: false, error: e.message }; }
 }
 export async function deleteComentario(id) {
   if (ENV.USE_MOCK) { MOCK_COMENTARIOS = MOCK_COMENTARIOS.filter(c => c._id !== id); return { success: true }; }
-  try { await api.delete('/admin/comentarios/' + id); return { success: true }; }
+  try { await api.delete('/comentarios/' + id); return { success: true }; }
   catch (e) { return { success: false, error: e.message }; }
 }
 
@@ -69,7 +69,13 @@ export async function deleteSede(id) {
   catch (e) { return { success: false, error: e.message }; }
 }
 
-// PUBLICA: la usa el Navbar para mostrar donde esta el doctor hoy.
+// Publica: la usa el Navbar para mostrar donde esta el doctor hoy.
+export async function getSedesPublicas() {
+  if (ENV.USE_MOCK) return { success: true, data: MOCK_SEDES.filter(function (s) { return s.activa; }) };
+  try { const r = await api.get('/admin/sedes-publicas'); return { success: true, data: r.data.items || [] }; }
+  catch (e) { return { success: true, data: [] }; }
+}
+
 export async function getSedeActual() {
   if (ENV.USE_MOCK) {
     const ahora = Date.now();

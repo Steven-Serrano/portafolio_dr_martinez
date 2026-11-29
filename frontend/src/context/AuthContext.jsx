@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
-import { getCurrentUser, logout as svcLogout } from '../services/authService';
+import { getCurrentUser, logout as svcLogout, verificarCodigo as svcVerificar, reenviarCodigo as svcReenviar } from '../services/authService';
 
 const AuthContext = createContext(null);
 
@@ -23,9 +23,21 @@ export function AuthProvider({ children }) {
   const login = useCallback((userData) => setUser(userData), []);
   const register = useCallback((userData) => setUser(userData), []);
   const logout = useCallback(() => { svcLogout(); setUser(null); }, []);
+  
+const verificarCodigo = useCallback(async (email, codigo) => {
+  const res = await svcVerificar(email, codigo);
+  if (res.success && res.data.usuario) {
+    setUser(res.data.usuario); // Actualiza el usuario en el contexto como verificado
+  }
+  return res;
+}, []);
+
+const reenviarCodigo = useCallback(async (email) => {
+  return await svcReenviar(email);
+}, []);
 
   const value = useMemo(() => ({
-    user, loading, login, register, logout,
+    user, loading, login, register, logout, verificarCodigo, reenviarCodigo,
     isAuthenticated: !!user,
     isAdmin: user?.role === 'admin',
     isParent: user?.role === 'parent',

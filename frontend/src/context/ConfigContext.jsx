@@ -61,6 +61,18 @@ export const useContacto = () => {
     ciudad: c.ciudad || '',
     pais: c.pais || 'Colombia',
     fotos: fotos,
+    faqs: (config && config.faqs) || [],
+    inicioCarrera: (config && config.inicioCarrera) || null,
+    aniosExperiencia: (function () {
+      if (!config || !config.inicioCarrera) return 0;
+      const d = new Date(config.inicioCarrera);
+      if (isNaN(d.getTime())) return 0;
+      const now = new Date();
+      let y = now.getFullYear() - d.getFullYear();
+      const m = now.getMonth() - d.getMonth();
+      if (m < 0 || (m === 0 && now.getDate() < d.getDate())) y--;
+      return Math.max(0, y);
+    })(),
     maps: SOCIALS.maps,
   };
 };

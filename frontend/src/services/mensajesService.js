@@ -3,7 +3,7 @@ import { ENV } from '../config/env';
 
 let MOCK_MENSAJES = [
   { _id: 'm-demo-1', nombre: 'Marta Perez', email: 'marta@demo.com', telefono: '3001234567', asunto: 'Pie equinovaro', mensaje: 'Hola Dr., mi bebe tiene 3 meses y le diagnosticaron pie equinovaro. Quisiera agendar una valoracion.', leido: false, createdAt: new Date(Date.now() - 86400000).toISOString() },
-  { _id: 'm-demo-2', nombre: 'Carlos Gomez', email: 'carlos@demo.com', telefono: '', asunto: 'Segunda opinion', mensaje: 'Mi hijo de 5 anos se cayo y tiene dolor en la rodilla. Ya lo vio otro ortopedista pero quiero su opinion.', leido: true, createdAt: new Date(Date.now() - 3 * 86400000).toISOString() }
+  { _id: 'm-demo-2', nombre: 'Carlos Gomez', email: 'carlos@demo.com', telefono: '', asunto: 'Segunda opinion', mensaje: 'Mi hijo de 5 años se cayo y tiene dolor en la rodilla. Ya lo vio otro ortopedista pero quiero su opinion.', leido: true, createdAt: new Date(Date.now() - 3 * 86400000).toISOString() }
 ];
 
 export async function getMensajes() {

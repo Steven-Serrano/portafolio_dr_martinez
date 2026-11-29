@@ -1,4 +1,4 @@
-// Adapta respuestas internas (campos en espanol) al formato esperado por el frontend.
+// Adapta respuestas internas (campos en español) al formato esperado por el frontend.
 const mapUsuario = (u) => u ? ({
   id: u._id,
   name: ((u.nombre || '') + ' ' + (u.apellido || '')).trim(),

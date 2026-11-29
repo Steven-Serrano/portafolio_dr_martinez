@@ -1,25 +1,57 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Heart, MessageCircle, ArrowLeft, Loader2, BookOpen, Sparkles, LogIn, ShieldCheck, Pencil, X, Check } from 'lucide-react';
+import { Heart, MessageCircle, ArrowLeft, Loader2, BookOpen, Sparkles, LogIn, ShieldCheck, Pencil, X, Check, Camera } from 'lucide-react';
 import { Avatar } from '../components/ui/Avatar';
 import { Badge } from '../components/ui/Badge';
 import { getMyLikedIds, getMyComments } from '../services/communityService';
 import { getPosts } from '../services/postService';
 import { actualizarPerfil } from '../services/perfilService';
 import { useAuth } from '../context/AuthContext';
+import { updateAvatar, actualizarAvataresComentarios } from '../services/authService';
+import { getCurrentUser } from '../services/authService';
 import { formatDate } from '../utils/format';
 import { cn } from '../utils/cn';
 import { SensitiveCover } from '../components/ui/SensitiveCover';
 
 export const Profile = () => {
-  const { user, logout } = useAuth();
+  const [avatarUploading, setAvatarUploading] = useState(false);
+  const [avatarError, setAvatarError] = useState('');
+  const { user: ctxUser, logout } = useAuth();
+  const [user, setUser] = useState(ctxUser);
+  // Refrescar user al montar para asegurar esGoogle
+  useEffect(() => {
+    (async () => {
+      const fresh = await getCurrentUser();
+      if (fresh) setUser(fresh);
+    })();
+  }, []);
   const [likedIds, setLikedIds] = useState([]);
   const [myPosts, setMyPosts] = useState([]);
   const [myComments, setMyComments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('likes');
   const [editOpen, setEditOpen] = useState(false);
+
+  const handleAvatarChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { setAvatarError('Solo se permiten imágenes.'); return; }
+    if (file.size > 5 * 1024 * 1024) { setAvatarError('La imagen no puede pesar más de 5MB.'); return; }
+    setAvatarError('');
+    setAvatarUploading(true);
+    const res = await updateAvatar(file);
+    setAvatarUploading(false);
+    if (res.success) {
+      setAvatarError('');
+      // Actualizar avatares en comentarios viejos
+      await actualizarAvataresComentarios();
+      // Recargar para actualizar el avatar en el navbar
+      setTimeout(() => window.location.reload(), 500);
+    } else {
+      setAvatarError(res.error || 'Error al subir la imagen.');
+    }
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -46,7 +78,17 @@ export const Profile = () => {
 
         <motion.header initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 120, damping: 16 }}
           className="clay rounded-[2rem] p-6 md:p-8 border-4 border-white shadow-clay flex flex-col md:flex-row items-center md:items-start gap-5">
-          <Avatar name={user?.name} role={user?.role} size="lg" />
+          <div className="flex flex-col items-center gap-3">
+            <div className="relative group">
+              <Avatar name={user?.name} role={user?.role} size="lg" image={user?.avatar} />
+              <label className="absolute inset-0 grid place-items-center rounded-full bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                {avatarUploading ? <Loader2 className="w-5 h-5 text-white animate-spin" /> : <Camera className="w-5 h-5 text-white" />}
+                <input type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" />
+              </label>
+            </div>
+            {avatarError && <p className="text-xs text-coral-500 font-body">{avatarError}</p>}
+            <p className="text-[11px] text-ink-mute font-body">Pasa el mouse para cambiar la foto</p>
+          </div>
           <div className="flex-1 text-center md:text-left">
             <div className="flex items-center justify-center md:justify-start gap-2 flex-wrap">
               <h1 className="font-display text-2xl md:text-3xl font-bold text-ink">{user?.name || 'Usuario'}</h1>
@@ -167,7 +209,7 @@ function EditProfileForm({ user, onDone }) {
   const submit = async (e) => {
     e.preventDefault();
     setErr(''); setOk('');
-    if (passNueva && passNueva !== passConfirm) { setErr('La confirmacion de la nueva contraseña no coincide.'); return; }
+    if (passNueva && passNueva !== passConfirm) { setErr('La confirmación de la nueva contraseña no coincide.'); return; }
     setSaving(true);
     const payload = { nombre, apellido, email };
     if (passNueva) { payload.passwordActual = passActual; payload.passwordNueva = passNueva; }
@@ -186,7 +228,7 @@ function EditProfileForm({ user, onDone }) {
   return (
     <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="clay rounded-[2rem] p-6 md:p-8 border-2 border-white mt-6">
       <h2 className="font-display font-bold text-ink text-xl mb-1">Editar perfil</h2>
-      <p className="font-body text-sm text-ink-mute mb-5">Cambia tus datos. Para cambiar la contraseña escribe primero la actual.</p>
+      <p className="font-body text-sm text-ink-mute mb-5">{user?.esGoogle ? "Cambia tus datos. Puedes establecer una contraseña para entrar tambien con correo." : "Cambia tus datos. Para cambiar la contraseña escribe primero la actual."}</p>
       <form onSubmit={submit} className="space-y-4">
         <div className="grid sm:grid-cols-2 gap-4">
           <div><label className="block text-sm font-bold text-ink mb-1.5 font-heading">Nombre</label><input value={nombre} onChange={(e) => setNombre(e.target.value)} className={field} placeholder="Tu nombre" /></div>
@@ -195,8 +237,8 @@ function EditProfileForm({ user, onDone }) {
         <div><label className="block text-sm font-bold text-ink mb-1.5 font-heading">Correo electronico</label><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} placeholder="tu@correo.com" /></div>
 
         <div className="rounded-2xl bg-sand/40 border border-white/70 p-4 space-y-3">
-          <p className="font-heading font-bold text-ink text-sm">Cambiar contraseña (opcional)</p>
-          <input type="password" value={passActual} onChange={(e) => setPassActual(e.target.value)} className={field} placeholder="Contraseña actual" />
+          <p className="font-heading font-bold text-ink text-sm">{user?.esGoogle ? "Establecer contraseña (opcional)" : "Cambiar contraseña (opcional)"}</p>
+          {!user?.esGoogle && (<input type="password" value={passActual} onChange={(e) => setPassActual(e.target.value)} className={field} placeholder="Contraseña actual" />)}
           <div className="grid sm:grid-cols-2 gap-3">
             <input type="password" value={passNueva} onChange={(e) => setPassNueva(e.target.value)} className={field} placeholder="Nueva contraseña (min 6)" />
             <input type="password" value={passConfirm} onChange={(e) => setPassConfirm(e.target.value)} className={field} placeholder="Repite la nueva" />

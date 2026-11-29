@@ -18,7 +18,7 @@ router.post('/', async (req, res) => {
     // 1. Guardar en la base de datos
     await Contacto.create({ nombre, email, telefono, asunto, mensaje });
 
-    // 2. Obtener el correo de destino DESDE EL DASHBOARD (dinámico)
+    // 2. Obtener el correo de destino DESDE EL DASHBOARD (dinamico)
     const config = await Configuracion.getSingleton();
     const emailDestino = (config && config.emailContacto) ? config.emailContacto : process.env.DOCTOR_EMAIL;
 
@@ -45,14 +45,14 @@ router.post('/', async (req, res) => {
             <h2 style="color: #0ea5e9;">Nueva consulta desde el sitio web</h2>
             <p><strong>Paciente:</strong> ${nombre}</p>
             <p><strong>Correo del paciente:</strong> <a href="mailto:${email}">${email}</a></p>
-            <p><strong>Teléfono:</strong> ${telefono || 'No proporcionado'}</p>
+            <p><strong>Telefono:</strong> ${telefono || 'No proporcionado'}</p>
             <p><strong>Asunto:</strong> ${asunto || 'Sin asunto'}</p>
             <hr style="border: 1px solid #e2e8f0; margin: 20px 0;" />
             <p><strong>Mensaje del paciente:</strong></p>
             <p style="background: #f8fafc; padding: 15px; border-radius: 8px; white-space: pre-wrap; font-style: italic; border-left: 4px solid #0ea5e9;">"${mensaje}"</p>
             <br/>
             <p style="font-size: 13px; color: #64748b; background: #f0fdf4; padding: 10px; border-radius: 6px;">
-              💡 <strong>Nota:</strong> Si le das al botón "Responder" en tu correo, se dirigirá automáticamente a <strong>${email}</strong>.
+              💡 <strong>Nota:</strong> Si le das al boton "Responder" en tu correo, se dirigirá automaticamente a <strong>${email}</strong>.
             </p>
           </div>
         `,

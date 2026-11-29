@@ -16,9 +16,9 @@ router.post('/login', login);
 router.get('/perfil', proteger, obtenerPerfil);
 router.get('/me', proteger, obtenerPerfil); 
 
-// Ruta de logout (el frontend la llama al cerrar sesión)
+// Ruta de logout (el frontend la llama al cerrar sesion)
 router.post('/logout', (req, res) => {
-    res.json({ success: true, message: 'Sesión cerrada correctamente.' });
+    res.json({ success: true, message: 'Sesion cerrada correctamente.' });
 });
 
 module.exports = router;

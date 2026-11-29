@@ -13,6 +13,18 @@ const sedeSchema = new mongoose.Schema({
         trim: true,
         maxlength: 120
     },
+    direccion: {
+        type: String,
+        default: '',
+        trim: true,
+        maxlength: 160
+    },
+    mapUrl: {
+        type: String,
+        default: '',
+        trim: true,
+        maxlength: 500
+    },
     fechaInicio: {
         type: Date,
         required: [true, 'Indica la fecha de inicio']

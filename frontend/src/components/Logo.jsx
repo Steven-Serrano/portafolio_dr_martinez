@@ -19,9 +19,16 @@ export const Logo = ({ size = "md", showText = true, className = "" }) => {
         <LogoBears className={box} />
       )}
       {showText && (
-        <div className="flex flex-col leading-none">
-          <span className="font-display font-bold text-lg text-ink tracking-tight">Dr. Martinez</span>
-          <span className="font-body text-[11px] font-semibold text-sky-600 tracking-wide">Ortopedia Infantil</span>
+        <div className="flex flex-col leading-tight border-l-2 border-sky-300 pl-3 ml-1">
+          <span className="font-display font-medium text-sm md:text-base text-ink/80">
+            Dr. José Ignacio
+          </span>
+          <span className="font-display font-bold text-lg md:text-xl text-ink tracking-tight">
+            Martínez Suárez
+          </span>
+          <span className="font-body text-[10px] md:text-xs font-bold text-sky-600 tracking-[0.15em] uppercase mt-0.5">
+            Ortopedia Infantil
+          </span>
         </div>
       )}
     </div>

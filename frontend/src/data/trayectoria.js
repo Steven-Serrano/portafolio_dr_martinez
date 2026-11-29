@@ -11,7 +11,7 @@ export const TRAYECTORIA = {
     { titulo: 'Especialista en Ortopedia y Traumatologia', institucion: 'Universidad del Estado de Rio de Janeiro (UERJ)', lugar: 'Rio de Janeiro, Brasil', periodo: '2004 - 2007', orden: 2004.0, destacado: true },
     { titulo: 'Especialista en Medicina del Deporte', institucion: 'Universidad Veiga de Almeida', lugar: 'Rio de Janeiro, Brasil', periodo: 'Ago 2006 - Oct 2007', orden: 2006.8, destacado: false },
     { titulo: 'Especialista en Ortopedia y Traumatologia Infantil', institucion: 'Universidad Federal de Rio de Janeiro (UFRJ) - Hospital Universitari Clementino Fraga Filho', lugar: 'Rio de Janeiro, Brasil', periodo: 'Jul 2007 - Ene 2008', orden: 2007.7, destacado: true },
-    { titulo: 'Especialista en Trauma Ortopedico / Fellow de Cirugia de Trauma', institucion: 'Fundacion Santa Fe de Bogota', lugar: 'Bogota, Colombia', periodo: 'Feb 2008 - Ene 2009', orden: 2008.2, destacado: true },
+    { titulo: 'Especialista en Trauma Ortopedico / Fellow de Cirugia de Trauma', institucion: 'Fundacion Santa Fe de Bogotá', lugar: 'Bogotá, Colombia', periodo: 'Feb 2008 - Ene 2009', orden: 2008.2, destacado: true },
     { titulo: 'Magister en Educacion Medica', institucion: 'Universidad de la Sabana', lugar: 'Colombia', periodo: 'Ago 2018 - Mar 2020', orden: 2018.8, destacado: true },
   ],
 
@@ -40,21 +40,21 @@ export const TRAYECTORIA = {
 
   // Experiencia laboral COMPLETA (orden descendente: lo mas vigente arriba).
   experiencia: [
-    { rol: 'Ortopedista Pediatrico', institucion: 'Fundacion Clinica del Rio', lugar: 'Monteria, Cordoba', periodo: 'Ago 2025 - Actual', orden: 2025.8, actual: true, tipo: 'pediatrico' },
-    { rol: 'Ortopedista y Traumatologo / Ortopedista Pediatrico', institucion: 'E.S.E. Hospital Departamental San Vicente de Paul', lugar: 'Garzon, Huila', periodo: 'Jul 2024 - Actual', orden: 2024.7, actual: true, tipo: 'pediatrico' },
+    { rol: 'Ortopedista Pediatrico', institucion: 'Fundacion Clinica del Rio', lugar: 'Montería, Cordoba', periodo: 'Ago 2025 - Actual', orden: 2025.8, actual: true, tipo: 'pediatrico' },
+    { rol: 'Ortopedista y Traumatologo / Ortopedista Pediatrico', institucion: 'E.S.E. Hospital Departamental San Vicente de Paul', lugar: 'Garzón, Huila', periodo: 'Jul 2024 - Actual', orden: 2024.7, actual: true, tipo: 'pediatrico' },
     { rol: 'Ortopedista Pediatrico', institucion: 'IPS Ortovital', lugar: 'Barranquilla, Atlantico', periodo: 'Sep 2021 - Sep 2025', orden: 2021.9, actual: false, tipo: 'pediatrico' },
-    { rol: 'Ortopedista y Traumatologo / Ortopedista Pediatrico', institucion: 'E.S.E. Hospital Departamental San Vicente de Paul', lugar: 'Garzon, Huila', periodo: 'Oct 2014 - Ago 2021', orden: 2014.10, actual: false, tipo: 'pediatrico' },
+    { rol: 'Ortopedista y Traumatologo / Ortopedista Pediatrico', institucion: 'E.S.E. Hospital Departamental San Vicente de Paul', lugar: 'Garzón, Huila', periodo: 'Oct 2014 - Ago 2021', orden: 2014.10, actual: false, tipo: 'pediatrico' },
     { rol: 'Ortopedista Pediatrico', institucion: 'IPS Cirujanos y Pediatras Asociados', lugar: 'Barranquilla, Atlantico', periodo: 'May 2014 - Sep 2014', orden: 2014.5, actual: false, tipo: 'pediatrico' },
     { rol: 'Ortopedista Pediatrico', institucion: 'Clinica Portoazul', lugar: 'Barranquilla, Atlantico', periodo: 'Abr 2014 - Dic 2014', orden: 2014.4, actual: false, tipo: 'pediatrico' },
     { rol: 'Ortopedista Pediatrico', institucion: 'IPS Ortovital', lugar: 'Barranquilla, Atlantico', periodo: 'Nov 2012 - Dic 2014', orden: 2012.11, actual: false, tipo: 'pediatrico' },
     { rol: 'Ortopedista y Traumatologo', institucion: 'E.S.E. Hospital Regional Valle de Tenza', lugar: 'Garagoa y Guateque, Boyaca', periodo: 'Oct 2012 - Nov 2013', orden: 2012.10, actual: false, tipo: 'trauma' },
-    { rol: 'Ortopedista Pediatrico', institucion: 'IPS Saludcoop - Torre de Especialistas (Autopista Norte)', lugar: 'Bogota', periodo: 'Ago 2012 - Nov 2012', orden: 2012.8, actual: false, tipo: 'pediatrico' },
-    { rol: 'Ortopedista Pediatrico', institucion: 'IPS Clinica Saludcoop', lugar: 'Medellin, Antioquia', periodo: 'Oct 2009 - Oct 2012', orden: 2009.10, actual: false, tipo: 'pediatrico' },
+    { rol: 'Ortopedista Pediatrico', institucion: 'IPS Saludcoop - Torre de Especialistas (Autopista Norte)', lugar: 'Bogotá', periodo: 'Ago 2012 - Nov 2012', orden: 2012.8, actual: false, tipo: 'pediatrico' },
+    { rol: 'Ortopedista Pediatrico', institucion: 'IPS Clinica Saludcoop', lugar: 'Medellín, Antioquia', periodo: 'Oct 2009 - Oct 2012', orden: 2009.10, actual: false, tipo: 'pediatrico' },
     { rol: 'Ortopedista y Traumatologo', institucion: 'Clinica San Marcel Comfamiliares', lugar: 'Manizales, Caldas', periodo: 'Feb 2009 - Ago 2009', orden: 2009.2, actual: false, tipo: 'trauma' },
     { rol: 'Ortopedista y Traumatologo', institucion: 'Clinica Cosmitet', lugar: 'Manizales, Caldas', periodo: 'Feb 2009 - Ago 2009', orden: 2009.2, actual: false, tipo: 'trauma' },
     { rol: 'Ortopedista y Traumatologo', institucion: 'Clinica Servicios Medicos de Camelia', lugar: 'Manizales, Caldas', periodo: 'Dic 2008 - Ago 2009', orden: 2008.12, actual: false, tipo: 'trauma' },
     { rol: 'Ortopedista y Traumatologo', institucion: 'E.S.E. Hospital Regional de Miraflores', lugar: 'Boyaca', periodo: 'Mar 2008 - Oct 2008', orden: 2008.3, actual: false, tipo: 'trauma' },
-    { rol: 'Fellow de Trauma', institucion: 'Fundacion Santa Fe de Bogota', lugar: 'Bogota, Colombia', periodo: 'Feb 2008 - Ene 2009', orden: 2008.2, actual: false, tipo: 'fellow' },
+    { rol: 'Fellow de Trauma', institucion: 'Fundacion Santa Fe de Bogotá', lugar: 'Bogotá, Colombia', periodo: 'Feb 2008 - Ene 2009', orden: 2008.2, actual: false, tipo: 'fellow' },
     { rol: 'Fellow de Ortopedia y Traumatologia Infantil', institucion: 'Hospital Universitari Clementino Fraga Filho / UFRJ', lugar: 'Rio de Janeiro, Brasil', periodo: 'Jul 2007 - Ene 2008', orden: 2007.7, actual: false, tipo: 'fellow' },
     { rol: 'Ortopedista y Traumatologo (Urgencias)', institucion: 'Hospital Municipal Lorenzo George', lugar: 'Rio de Janeiro, Brasil', periodo: 'May 2005 - Dic 2006', orden: 2005.5, actual: false, tipo: 'trauma' },
     { rol: 'Residente de Ortopedia y Traumatologia', institucion: 'Hospital Universitario Pedro Ernesto / UERJ', lugar: 'Rio de Janeiro, Brasil', periodo: 'Mar 2004 - Jun 2007', orden: 2004.3, actual: false, tipo: 'residente' },
@@ -64,7 +64,7 @@ export const TRAYECTORIA = {
   ],
 
   docencia: [
-    { rol: 'Docente Asistencial - Unidad de Ortopedia y Traumatologia', institucion: 'E.S.E. Hospital Departamental San Vicente de Paul', lugar: 'Garzon, Huila', periodo: 'Oct 2014 - Ago 2021', orden: 2014.10,
+    { rol: 'Docente Asistencial - Unidad de Ortopedia y Traumatologia', institucion: 'E.S.E. Hospital Departamental San Vicente de Paul', lugar: 'Garzón, Huila', periodo: 'Oct 2014 - Ago 2021', orden: 2014.10,
       detalle: 'Grupos de medicos internos de la Universidad Nacional de Colombia y la Universidad Surcolombiana.' },
   ],
 

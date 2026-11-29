@@ -53,13 +53,13 @@ export const AdminPacientesTab = () => {
 
   return (
     <div>
-      <h1 className="font-display text-2xl md:text-3xl font-bold text-ink mb-2">Pacientes y familias registradas</h1>
+      <h1 className="font-display text-2xl md:text-3xl font-bold text-ink mb-2">Pacientes y usuarios registrados</h1>
       <p className="font-body text-sm text-ink-mute mb-6">Puedes suspender (banear), registrar infracciones o eliminar cuentas que maltraten la comunidad.</p>
 
       {usuarios.length === 0 ? (
         <div className="clay rounded-3xl p-12 text-center border-2 border-white">
           <UserX className="w-9 h-9 text-ink-mute mx-auto mb-3" />
-          <p className="font-heading font-bold text-ink">Aun no hay familias registradas</p>
+          <p className="font-heading font-bold text-ink">Aun no hay usuarios registrados</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -69,7 +69,7 @@ export const AdminPacientesTab = () => {
                 <motion.div key={u._id} layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }}
                   className={cn('clay rounded-3xl p-5 border-2 transition-colors', u.baneado ? 'border-coral-300 bg-coral-50/40' : 'border-white')}>
                   <div className="flex flex-col md:flex-row md:items-center gap-4">
-                    <Avatar name={(u.nombre || '') + ' ' + (u.apellido || '')} role="parent" size="md" />
+                    <Avatar name={(u.nombre || '') + ' ' + (u.apellido || '')} role="parent" size="md" image={u.avatar} />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <p className="font-heading font-bold text-ink">{u.nombre} {u.apellido}</p>
