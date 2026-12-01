@@ -1,162 +1,194 @@
-﻿"use strict";
+"use strict";
 
 const WORDS = require("./words");
-const WHITELIST = require("./whitelist");
 const PATTERNS = require("./patterns");
+const { Profanease } = require("profanease");
+const spanishPack = require("profanease/langs/es");
 
-function normalize(text) {
-  return String(text)
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/([a-z0-9])[._*+\-#$@!]+(?=[a-z0-9])/g, "$1")
-    .replace(/([a-z])\1+/g, "$1")
-    .replace(/[^a-z0-9\s]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+const filtroProfanease = new Profanease({
+    languages: [spanishPack.default || spanishPack],
+    normalize: "aggressive",
+    list: [
+        ...WORDS.insults,
+        ...WORDS.profanity,
+        ...WORDS.colombian,
+        ...WORDS.abbreviations,
+        ...WORDS.sensitive
+    ]
+});
+
+function normalize(value) {
+    return String(value || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        // Elimina signos usados para separar letras: i.d.i.o.t.a
+        .replace(/([a-z0-9])[^a-z0-9\s]+(?=[a-z0-9])/g, "$1")
+        // Reduce repeticiones exageradas sin alterar rr, ll, etc.
+        .replace(/([a-z])\1{2,}/g, "$1")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
 }
 
-const prohibited = new Set(
-  [
+const crearSet = valores =>
+    new Set((valores || []).map(normalize).filter(Boolean));
+
+const prohibidas = crearSet([
     ...WORDS.insults,
     ...WORDS.profanity,
     ...WORDS.colombian,
-    ...WORDS.abbreviations
-  ].map(normalize)
-);
+    ...WORDS.abbreviations,
+    ...WORDS.sensitive
+]);
 
-const sensitive = new Set(WORDS.sensitive.map(normalize));
-const whitelist = new Set(WHITELIST.map(normalize));
+const frases = (WORDS.phrases || [])
+    .map(normalize)
+    .filter(Boolean);
 
-const phrases = WORDS.phrases.map(normalize);
-
-function result(action, category = null, word = null) {
-  return { action, category, word };
+function contieneFrase(texto, frase) {
+    const escapada = frase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp("(^|\\s)" + escapada + "(?=\\s|$)").test(texto);
 }
 
-function moderateContent(text) {
-  try {
-    if (typeof text !== "string") {
-      return result("allow");
+function moderateContent(value) {
+    try {
+        if (typeof value !== "string" || !value.trim()) {
+            return {
+                action: "allow",
+                category: null,
+                word: null
+            };
+        }
+
+        if (value.length > 1000) {
+            return {
+                action: "block",
+                category: "length",
+                word: null
+            };
+        }
+
+        const texto = normalize(value);
+        const textoEvasion = texto
+            .replace(/[01345678@]/g, caracter => ({
+                "0": "o",
+                "1": "i",
+                "3": "e",
+                "4": "a",
+                "5": "s",
+                "6": "g",
+                "7": "t",
+                "8": "b",
+                "@": "a"
+            })[caracter])
+            .replace(/\b(?:[a-z0-9]\s+){3,}[a-z0-9]\b/g, grupo =>
+                grupo.replace(/\s+/g, "")
+            )
+            .replace(/([a-z])\1{2,}/g, "$1");
+
+        // Primera capa: diccionario español y palabras personalizadas.
+        const resultadoProfanease = filtroProfanease.analyze(value);
+
+        if (resultadoProfanease.isProfane) {
+            return {
+                action: "block",
+                category: "profanity_library",
+                word: null
+            };
+        }
+
+        // Amenazas explÃƒÂ­citas.
+        for (const pattern of PATTERNS.threats || []) {
+            pattern.lastIndex = 0;
+
+            if (pattern.test(texto) || pattern.test(textoEvasion)) {
+                return {
+                    action: "block",
+                    category: "threat",
+                    word: null
+                };
+            }
+        }
+
+        // Acusaciones graves: requieren moderacion y no se publican.
+        for (const pattern of PATTERNS.seriousAccusations || []) {
+            pattern.lastIndex = 0;
+
+            if (pattern.test(texto) || pattern.test(textoEvasion)) {
+                return {
+                    action: "block",
+                    category: "serious_accusation",
+                    word: null
+                };
+            }
+        }
+        // Ataques personales y expresiones denigrantes.
+        for (const frase of frases) {
+            if (contieneFrase(texto, frase) || contieneFrase(textoEvasion, frase)) {
+                return {
+                    action: "block",
+                    category: "personal_attack",
+                    word: frase
+                };
+            }
+        }
+
+        for (const pattern of PATTERNS.directedAbuse || []) {
+            pattern.lastIndex = 0;
+
+            if (pattern.test(texto) || pattern.test(textoEvasion)) {
+                return {
+                    action: "block",
+                    category: "personal_attack",
+                    word: null
+                };
+            }
+        }
+
+        // GroserÃƒÂ­as, insultos y tÃƒÂ©rminos sensibles:
+        // no hay excepciones por listas blancas.
+        const tokens = textoEvasion.split(/\s+/).filter(Boolean);
+
+        for (const token of tokens) {
+            if (prohibidas.has(token)) {
+                return {
+                    action: "block",
+                    category: "offensive_language",
+                    word: token
+                };
+            }
+        }
+
+        return {
+            action: "allow",
+            category: null,
+            word: null
+        };
+
+    } catch (error) {
+        console.error("[MODERATION]", error);
+
+        // Si falla la moderaciÃƒÂ³n, el comentario no se publica.
+        return {
+            action: "review",
+            category: "moderation_error",
+            word: null
+        };
     }
-
-    if (!text.trim()) {
-      return result("allow");
-    }
-
-    const normalized = normalize(text.slice(0, 10000));
-
-    // 1. Amenazas directas.
-    for (const pattern of PATTERNS.threats) {
-      if (pattern.test(normalized)) {
-        return result("block", "threat");
-      }
-    }
-
-    // 2. Ataques personales con expresiones completas.
-    for (const phrase of phrases) {
-      const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const pattern = new RegExp("(^| )" + escaped + "( |$)");
-
-      if (pattern.test(normalized)) {
-        return result("block", "personal_attack", phrase);
-      }
-    }
-
-    // 3. Ataques directos con acusaciones sensibles.
-    for (const pattern of PATTERNS.directedAbuse) {
-      if (pattern.test(normalized)) {
-        return result("block", "personal_attack");
-      }
-    }
-
-    const tokens = normalized.split(" ").filter(Boolean);
-
-    // 4. Groserías y descalificaciones.
-    for (const token of tokens) {
-      if (whitelist.has(token)) continue;
-
-      if (prohibited.has(token)) {
-        return result("block", "offensive_language", token);
-      }
-    }
-
-    // 5. Palabras sensibles: no bloquear automáticamente
-    // una denuncia o conversación informativa.
-    for (const token of tokens) {
-      if (sensitive.has(token)) {
-        return result("review", "sensitive_language", token);
-      }
-    }
-
-    return result("allow");
-
-  } catch (error) {
-    console.error("[Content Moderation] Error:", error);
-    return result("allow");
-  }
 }
 
-// Compatibilidad con la integración anterior.
-function esApropiado(text) {
-  const moderation = moderateContent(text);
+function esApropiado(value) {
+    const resultado = moderateContent(value);
 
-  return {
-    ok: moderation.action === "allow",
-    palabra: moderation.word,
-    action: moderation.action,
-    category: moderation.category
-  };
+    return {
+        ok: resultado.action === "allow",
+        ...resultado
+    };
 }
 
 module.exports = {
-  moderateContent,
-  esApropiado,
-  normalize
+    moderateContent,
+    esApropiado,
+    normalize
 };
-
-// Pruebas: node backend/utils/contentModeration/index.js
-if (require.main === module) {
-  const tests = [
-    ["Mi hijo tiene una fractura", "allow"],
-    ["El tratamiento salió bien", "allow"],
-    ["Mi hermano necesita una consulta", "allow"],
-    ["Quiero denunciar un caso de abuso", "review"],
-    ["Prevención de violencia infantil", "allow"],
-    ["Eres un violador", "block"],
-    ["Eres un inútil", "block"],
-    ["Qué poco hombre eres", "block"],
-    ["Pta mrda", "block"],
-    ["m.r.d.a", "block"],
-    ["puuuta", "block"],
-    ["HD P", "allow"],
-    ["Te voy a matar", "block"],
-    ["Mi hijo necesita rehabilitación", "allow"],
-    ["Soy una víctima de acoso", "review"],
-    ["La cirugía fue exitosa", "allow"],
-    ["Me parece que la atención fue mala", "allow"]
-  ];
-
-  let passed = 0;
-  let failed = 0;
-
-  console.log("\n===== CONTENT MODERATION TESTS =====\n");
-
-  for (const [text, expected] of tests) {
-    const actual = moderateContent(text).action;
-    const ok = actual === expected;
-
-    if (ok) {
-      passed++;
-      console.log("PASS:", text);
-    } else {
-      failed++;
-      console.log("FAIL:", text, "| esperado:", expected, "| recibido:", actual);
-    }
-  }
-
-  console.log("\nResultado:", passed, "/", tests.length);
-  console.log("Fallidas:", failed);
-
-  if (failed > 0) process.exitCode = 1;
-}

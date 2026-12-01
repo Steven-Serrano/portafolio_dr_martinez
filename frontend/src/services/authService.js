@@ -107,7 +107,7 @@ export async function loginWithGoogle(credential) {
     if (r.data.token) persistSession(r.data.token, user);
     return { success: true, data: { token: r.data.token, user } };
   } catch (e) {
-    return { success: false, error: e.response?.data?.message || e.message };
+    return { success: false, error: e.data?.message || e.response?.data?.message || e.message };
   }
 }
 

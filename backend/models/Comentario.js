@@ -17,7 +17,7 @@ const comentarioSchema = new mongoose.Schema({
     },
     contenido: {
         type: String,
-        required: [true, 'El comentario no puede estar vacío'],
+        required: [true, 'El comentario no puede estar vacÃ­o'],
         trim: true,
         maxlength: 1000,
         minlength: 3
@@ -40,6 +40,20 @@ const comentarioSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Usuario'
     }],
+    estadoModeracion: {
+        type: String,
+        enum: ['pending', 'approved', 'rejected'],
+        default: 'approved',
+        index: true
+    },
+    moderacionMotivo: {
+        type: String,
+        default: null
+    },
+    moderadoEn: {
+        type: Date,
+        default: null
+    },
     activo: {
         type: Boolean,
         default: true

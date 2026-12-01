@@ -1,22 +1,130 @@
-﻿"use strict";
+"use strict";
 
 module.exports = {
-  threats: [
-    /\bte voy a matar\b/,
-    /\bte voy a golpear\b/,
-    /\bte voy a violar\b/,
-    /\bte voy a hacer dano\b/,
-    /\bvoy a acabar contigo\b/,
-    /\bte voy a encontrar\b/,
-    /\bvas a pagar por esto\b/,
-    /\bte voy a perseguir\b/
-  ],
+    // Amenazas directas.
+    threats: [
+        /\bte voy a matar\b/,
+        /\bte voy a golpear\b/,
+        /\bte voy a violar\b/,
+        /\bte voy a hacer dano\b/,
+        /\bvoy a acabar contigo\b/,
+        /\bte voy a encontrar\b/,
+        /\bvas a pagar por esto\b/,
+        /\bte voy a perseguir\b/,
+        /\bte voy a agredir\b/,
+        /\bte voy a abusar\b/,
+        /\bte voy a hacer pagar\b/,
+        /\bvas a ver lo que te pasa\b/
+    ],
 
-  directedAbuse: [
-    /\beres un (violador|abusador|acosador|pervertido|degenerado)\b/,
-    /\beres una (violadora|abusadora|acosadora|pervertida|degenerada)\b/,
-    /\btu eres un (violador|abusador|acosador|pervertido)\b/,
-    /\btu eres una (violadora|abusadora|acosadora|pervertida)\b/,
-    /\bmaldito (violador|abusador|acosador|pervertido)\b/
-  ]
+    // Acusaciones graves y ataques a la reputación profesional.
+    seriousAccusations: [
+        // Acusaciones escritas como palabras sueltas o unidas.
+        /\bladron\b/,
+        /\bladrona\b/,
+        /\bestafador\b/,
+        /\bestafadora\b/,
+        /\btimador\b/,
+        /\btimadora\b/,
+        /\bmerobo\b/,
+        // Variaciones de acusaciones de robo.
+        /\bme robaron\b/,
+        /\b(?:ese|este|el) doctor roba\b/,
+        /\b(?:ese|este|el) medico roba\b/,
+        /\b(?:doctor|medico) roba a sus pacientes\b/,
+        /\broba dinero a sus pacientes\b/,
+
+        // Descalificaciones profesionales.
+        /\bes una porqueria de medico\b/,
+        /\bes una porqueria de doctor\b/,
+        /\bno sirve para nada\b/,
+        /\bno sirve como profesional\b/,
+        /\bes un desastre como medico\b/,
+        // Robos, estafas y engaños.
+        /\bme\s+(?:robo|estafo|engano|tumbo|estuvo robando)\b/,
+        /\b(?:es|eres|fue|resulto ser)\s+(?:un|una)?\s*(?:ladron|ladrona|estafador|estafadora|timador|timadora)\b/,
+        /\b(?:doctor|medico)\s+(?:es\s+)?(?:un|una)?\s*(?:ladron|ladrona|estafador|estafadora)\b/,
+        /\bme cobro de mas\b/,
+        /\bse queda con mi dinero\b/,
+        /\bse robo mi dinero\b/,
+        /\bno me devolvio el dinero\b/,
+        /\bme estafo con\b/,
+        /\bme engano con\b/,
+
+        // Acusaciones de abuso, violencia y acoso.
+        /\bme violaste\b/,
+        /\bme violo\b/,
+        /\bme violas\b/,
+        /\bme han violado\b/,
+        /\bme has violado\b/,
+        /\bme abusaste\b/,
+        /\bme abuso\b/,
+        /\bme has abusado\b/,
+        /\bme acosaste\b/,
+        /\bme acoso\b/,
+        /\bme has acosado\b/,
+        /\bme agrediste\b/,
+        /\bme agredio\b/,
+        /\bme golpeaste\b/,
+        /\bme golpeo\b/,
+        /\bme maltrataste\b/,
+        /\bme maltrato\b/,
+        /\bme tocaste\b/,
+        /\bme toco\b/,
+        /\bme manoseaste\b/,
+        /\bme manoseo\b/,
+        /\bme forzaste\b/,
+        /\bme forzo\b/,
+        /\bme obligaste\b/,
+        /\bme obligo\b/,
+        /\bme hizo dano\b/,
+        /\bme hicieron dano\b/,
+        /\bcometio una violacion\b/,
+        /\bcometio abuso sexual\b/,
+        /\bcometio una agresion sexual\b/,
+        /\bes un violador\b/,
+        /\bes una violadora\b/,
+        /\bes un abusador sexual\b/,
+        /\bes una abusadora sexual\b/,
+        /\bes un acosador sexual\b/,
+        /\bes una acosadora sexual\b/,
+        /\bfue un violador\b/,
+        /\bfue una violadora\b/,
+        /\bfue un abuso sexual\b/,
+        /\bfue una agresion sexual\b/,
+
+        // Descalificaciones profesionales.
+        /\bno sabe trabajar\b/,
+        /\bno sabe lo que hace\b/,
+        /\bno sabe nada de medicina\b/,
+        /\bno sabe nada de su trabajo\b/,
+        /\bno sirve como medico\b/,
+        /\bno sirve como doctor\b/,
+        /\bes un mal medico\b/,
+        /\bes una mala medico\b/,
+        /\bes un pesimo medico\b/,
+        /\bes una pesima medico\b/,
+        /\bes un mal doctor\b/,
+        /\bes una mala doctora\b/,
+        /\bes un pesimo doctor\b/,
+        /\bes una pesima doctora\b/,
+        /\bdoctor incompetente\b/,
+        /\bmedico incompetente\b/,
+        /\bprofesional incompetente\b/,
+        /\bno tiene ni idea de lo que hace\b/,
+        /\bno deberia ejercer\b/,
+        /\bdeberian quitarle la licencia\b/,
+        /\bno esta capacitado para ejercer\b/,
+        /\bes un peligro para sus pacientes\b/
+    ],
+
+    // Insultos dirigidos directamente a una persona.
+    directedAbuse: [
+        /\beres un (violador|abusador|acosador|pervertido|degenerado)\b/,
+        /\beres una (violadora|abusadora|acosadora|pervertida|degenerada)\b/,
+        /\btu eres un (violador|abusador|acosador|pervertido)\b/,
+        /\btu eres una (violadora|abusadora|acosadora|pervertida)\b/,
+        /\bmaldito (violador|abusador|acosador|pervertido)\b/,
+        /\bmaldita (violadora|abusadora|acosadora|pervertida)\b/
+    ]
 };
