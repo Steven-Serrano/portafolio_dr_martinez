@@ -1,108 +1,182 @@
-const express = require('express');
+"use strict";
+
+const express = require("express");
 const router = express.Router();
-const Usuario = require('../models/Usuario');
-const RegistroPendiente = require('../models/RegistroPendiente');
-const { sendMail } = require('../utils/mailer');
-const jwt = require('jsonwebtoken');
+const solicitarRegistro = require("../controllers/registroController");
+const crypto = require("crypto");
+const Usuario = require("../models/Usuario");
+const RegistroPendiente = require("../models/RegistroPendiente");
+const { sendMail } = require("../utils/mailer");
+const jwt = require("jsonwebtoken");
+const { descifrarPasswordPendiente } = require("../utils/pendingPassword");
+const {
+    permitirIntento,
+    reiniciarIntentos
+} = require("../utils/verificationLimiter");
 
-const generarToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
+const VENTANA_MS = 15 * 60 * 1000;
 
-// PASO 1: Solicitar registro (NO crea el usuario, solo guarda temporalmente y envia codigo)
-router.post('/solicitar-registro', async (req, res) => {
+const generarToken = id => jwt.sign(
+    { id },
+    process.env.JWT_SECRET,
+    { expiresIn: process.env.JWT_EXPIRES_IN || "7d" }
+);
+
+function generarCodigo() {
+    return crypto.randomInt(100000, 1000000).toString();
+}
+
+function validarEmail(email) {
+    return typeof email === "string" &&
+        email.length <= 254 &&
+        /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email);
+}
+
+function obtenerEmail(email) {
+    return email.trim().toLowerCase();
+}
+
+router.post("/solicitar-registro", solicitarRegistro);
+
+// PASO 2: Verificar código y crear usuario
+router.post("/verificar", async (req, res) => {
     try {
-        const { nombre, apellido, email, password } = req.body;
-        const emailLower = email.toLowerCase().trim();
+        const { email, codigo } = req.body || {};
 
-        // Verificar si ya existe en usuarios reales
-        const existe = await Usuario.findOne({ email: emailLower });
-        if (existe) return res.status(400).json({ success: false, message: 'Este correo ya esta registrado.' });
+        if (!validarEmail(email) || typeof codigo !== "string" || !/^\d{6}$/.test(codigo)) {
+            return res.status(400).json({
+                success: false,
+                message: "Correo o código inválido."
+            });
+        }
 
-        // Generar codigo de 6 digitos
-        const codigo = Math.floor(100000 + Math.random() * 900000).toString();
-        const expira = new Date(Date.now() + 10 * 60 * 1000); // 10 minutos
+        const emailLower = obtenerEmail(email);
+        const claveLimite = `verificar:${emailLower}:${req.ip}`;
 
-        // Guardar o actualizar en la tabla temporal
-        await RegistroPendiente.findOneAndUpdate(
-            { email: emailLower },
-            { nombre, apellido, email: emailLower, password, codigo, expira },
-            { upsert: true, new: true, setDefaultsOnInsert: true }
-        );
+        if (!permitirIntento(claveLimite, 5, VENTANA_MS)) {
+            return res.status(429).json({
+                success: false,
+                message: "Demasiados intentos. Solicita un nuevo código más tarde."
+            });
+        }
 
-        // Enviar correo
-        await sendMail({
-            to: emailLower,
-            subject: 'Tu codigo de verificacion',
-            html: '<h2>Hola ' + nombre + ',</h2><p>Tu codigo de verificacion es:</p><h1 style="letter-spacing: 5px; font-size: 32px;">' + codigo + '</h1><p>Expira en 10 minutos. Si no solicitaste esto, ignora este correo.</p>'
+        const pendiente = await RegistroPendiente.findOne({
+            email: emailLower
         });
 
-        console.log('\n✅ Codigo enviado a: ' + emailLower + ' (Usuario aun NO creado)');
-        res.json({ success: true, message: 'Codigo enviado. Revisa tu correo.', email: emailLower });
-    } catch (error) {
-        res.status(500).json({ success: false, message: error.message });
-    }
-});
+        if (!pendiente) {
+            return res.status(404).json({
+                success: false,
+                message: "No hay registro pendiente. Vuelve a registrarte."
+            });
+        }
 
-// PASO 2: Verificar codigo (AHORA SI crea el usuario real)
-router.post('/verificar', async (req, res) => {
-    try {
-        const { email, codigo } = req.body;
-        const emailLower = email.toLowerCase().trim();
+        if (pendiente.expira.getTime() <= Date.now()) {
+            return res.status(400).json({
+                success: false,
+                message: "El código expiró. Vuelve a registrarte."
+            });
+        }
 
-        const pendiente = await RegistroPendiente.findOne({ email: emailLower });
-        if (!pendiente) return res.status(404).json({ success: false, message: 'No hay registro pendiente. Vuelve a registrarte.' });
-        if (pendiente.codigo !== codigo) return res.status(400).json({ success: false, message: 'Codigo incorrecto.' });
-        if (pendiente.expira < Date.now()) return res.status(400).json({ success: false, message: 'El codigo expiro. Vuelve a registrarte.' });
+        if (pendiente.codigo !== codigo) {
+            return res.status(400).json({
+                success: false,
+                message: "Código incorrecto."
+            });
+        }
 
-        // AHORA SI: Crear el usuario real en la BD principal
+        const passwordOriginal = descifrarPasswordPendiente(pendiente.password);
+
         const usuario = await Usuario.create({
             nombre: pendiente.nombre,
             apellido: pendiente.apellido,
             email: pendiente.email,
-            password: pendiente.password, // El modelo Usuario se encarga de hashearla
-            rol: 'usuario',
-            verificado: true // Nace verificado
+            password: passwordOriginal,
+            rol: "usuario",
+            verificado: true
         });
 
-        // Borrar el registro temporal
         await RegistroPendiente.deleteOne({ _id: pendiente._id });
+        reiniciarIntentos(claveLimite);
 
         const token = generarToken(usuario._id);
-        console.log('\n✅ USUARIO CREADO Y VERIFICADO: ' + usuario.email);
 
-        res.json({ 
-            success: true, 
-            message: 'Cuenta creada y verificada exitosamente.', 
-            token, 
-            usuario: usuario.toJSON() 
+        console.log("\nUsuario creado y verificado: " + usuario.email);
+
+        return res.json({
+            success: true,
+            message: "Cuenta creada y verificada exitosamente.",
+            token,
+            usuario: usuario.toJSON()
         });
     } catch (error) {
-        res.status(500).json({ success: false, message: error.message });
+        console.error("Error al verificar registro:", error);
+        return res.status(500).json({
+            success: false,
+            message: "No se pudo verificar el registro."
+        });
     }
 });
 
-// Reenviar codigo
-router.post('/reenviar-codigo', async (req, res) => {
+// Reenviar código
+router.post("/reenviar-codigo", async (req, res) => {
     try {
-        const { email } = req.body;
-        const emailLower = email.toLowerCase().trim();
+        const { email } = req.body || {};
 
-        const pendiente = await RegistroPendiente.findOne({ email: emailLower });
-        if (!pendiente) return res.status(404).json({ success: false, message: 'No hay registro pendiente. Vuelve a registrarte.' });
+        if (!validarEmail(email)) {
+            return res.status(400).json({
+                success: false,
+                message: "Correo inválido."
+            });
+        }
 
-        const codigo = Math.floor(100000 + Math.random() * 900000).toString();
+        const emailLower = obtenerEmail(email);
+        const claveLimite = `reenviar:${emailLower}:${req.ip}`;
+
+        if (!permitirIntento(claveLimite, 3, VENTANA_MS)) {
+            return res.status(429).json({
+                success: false,
+                message: "Has solicitado demasiados códigos. Inténtalo más tarde."
+            });
+        }
+
+        const pendiente = await RegistroPendiente.findOne({
+            email: emailLower
+        });
+
+        if (!pendiente) {
+            return res.status(404).json({
+                success: false,
+                message: "No hay registro pendiente. Vuelve a registrarte."
+            });
+        }
+
+        const codigo = generarCodigo();
+
         pendiente.codigo = codigo;
         pendiente.expira = new Date(Date.now() + 10 * 60 * 1000);
+
         await pendiente.save();
 
         await sendMail({
             to: emailLower,
-            subject: 'Tu nuevo codigo de verificacion',
-            html: '<h2>Tu nuevo codigo es: ' + codigo + '</h2><p>Expira en 10 minutos.</p>'
+            subject: "Tu nuevo código de verificación",
+            html: `
+                <h2>Tu nuevo código es: ${codigo}</h2>
+                <p>Expira en 10 minutos.</p>
+            `
         });
 
-        res.json({ success: true, message: 'Nuevo codigo enviado.' });
+        return res.json({
+            success: true,
+            message: "Nuevo código enviado."
+        });
     } catch (error) {
-        res.status(500).json({ success: false, message: error.message });
+        console.error("Error al reenviar código:", error);
+        return res.status(500).json({
+            success: false,
+            message: "No se pudo reenviar el código."
+        });
     }
 });
 

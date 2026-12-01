@@ -3,67 +3,146 @@ const router = express.Router();
 const crypto = require('crypto');
 const { OAuth2Client } = require('google-auth-library');
 const Usuario = require('../models/Usuario');
-const RegistroPendiente = require('../models/RegistroPendiente');
 const jwt = require('jsonwebtoken');
 
 const CLIENT_ID = (process.env.GOOGLE_CLIENT_ID || '').trim();
 const client = new OAuth2Client(CLIENT_ID);
-const generarToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
 
-// Extraer nombre y apellido de Google con fallbacks (evita el error de apellido obligatorio)
-function parsearNombre(p) {
-    const nombreCompleto = (p.name || '').trim();
+const generarToken = (id) => jwt.sign(
+    { id },
+    process.env.JWT_SECRET,
+    { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
+);
+
+function textoSeguro(valor) {
+    return typeof valor === 'string' ? valor.trim() : '';
+}
+
+function parsearNombre(payload = {}) {
+    const nombreCompleto = textoSeguro(payload.name);
     const partes = nombreCompleto.split(/\s+/).filter(Boolean);
-    const primer = (p.given_name || partes[0] || '').trim();
-    const resto = (p.family_name || partes.slice(1).join(' ') || '').trim();
-    const emailLocal = (p.email || '').split('@')[0] || 'Usuario';
+
+    const primerNombre = textoSeguro(payload.given_name) || partes[0] || '';
+    const restoNombre = textoSeguro(payload.family_name) || partes.slice(1).join(' ');
+    const emailLocal = textoSeguro(payload.email).split('@')[0] || 'Usuario';
+
     return {
-        nombre: primer || emailLocal,
-        apellido: resto || 'Usuario'
+        nombre: primerNombre.slice(0, 50) || emailLocal.slice(0, 50),
+        apellido: restoNombre.slice(0, 50) || 'Usuario'
     };
 }
 
 router.post('/google', async (req, res) => {
     try {
         if (!CLIENT_ID) {
-            return res.status(500).json({ success: false, message: 'GOOGLE_CLIENT_ID no esta en el .env del backend. Reinicia el backend.' });
+            return res.status(500).json({
+                success: false,
+                message: 'La autenticación con Google no está configurada.'
+            });
         }
-        const { credential } = req.body;
-        if (!credential) return res.status(400).json({ success: false, message: 'Falta credential de Google.' });
 
-        const ticket = await client.verifyIdToken({ idToken: credential, audience: CLIENT_ID });
-        const p = ticket.getPayload();
-        const email = (p.email || '').toLowerCase().trim();
-        if (!p.email_verified) return res.status(400).json({ success: false, message: 'Correo de Google no verificado.' });
+        const { credential } = req.body || {};
 
-        const { nombre, apellido } = parsearNombre(p);
+        if (
+            typeof credential !== 'string' ||
+            credential.length < 20 ||
+            credential.length > 10000
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: 'La credencial de Google no es válida.'
+            });
+        }
 
+        const ticket = await client.verifyIdToken({
+            idToken: credential,
+            audience: CLIENT_ID
+        });
+
+        const payload = ticket.getPayload();
+
+        if (
+            !payload ||
+            typeof payload.email !== 'string' ||
+            !payload.email_verified
+        ) {
+            return res.status(401).json({
+                success: false,
+                message: 'No se pudo verificar la cuenta de Google.'
+            });
+        }
+
+        const email = payload.email.trim().toLowerCase();
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(401).json({
+                success: false,
+                message: 'La cuenta de Google no contiene un correo válido.'
+            });
+        }
+
+        const { nombre, apellido } = parsearNombre(payload);
         let usuario = await Usuario.findOne({ email });
+
+        if (usuario && !usuario.activo) {
+            return res.status(401).json({
+                success: false,
+                message: 'Cuenta desactivada.'
+            });
+        }
+
+        if (usuario && usuario.baneado) {
+            return res.status(401).json({
+                success: false,
+                message: 'Cuenta suspendida por el administrador.'
+            });
+        }
+
         if (!usuario) {
             usuario = await Usuario.create({
                 nombre,
                 apellido,
                 email,
-                password: crypto.randomBytes(24).toString('hex'),
+                password: crypto.randomBytes(32).toString('hex'),
                 rol: 'usuario',
                 verificado: true,
-                avatar: p.picture || ''
+                esGoogle: true,
+                avatar: typeof payload.picture === 'string' ? payload.picture : ''
             });
-            console.log('\n✅ USUARIO CREADO CON GOOGLE: ' + email + ' (' + nombre + ' ' + apellido + ')');
+
+            console.log('\nUsuario creado con Google: ' + email);
         } else {
             let cambio = false;
-            if (!usuario.verificado) { usuario.verificado = true; cambio = true; }
-            if (!usuario.esGoogle) { usuario.esGoogle = true; cambio = true; }
+
+            if (!usuario.verificado) {
+                usuario.verificado = true;
+                cambio = true;
+            }
+
+            if (!usuario.esGoogle) {
+                usuario.esGoogle = true;
+                cambio = true;
+            }
+
             if (cambio) await usuario.save();
-            console.log('\n✅ LOGIN CON GOOGLE: ' + email);
+
+            console.log('\nInicio de sesión con Google: ' + email);
         }
-        if (usuario.baneado) return res.status(401).json({ success: false, message: 'Cuenta suspendida por el administrador.' });
 
         const token = generarToken(usuario._id);
-        res.json({ success: true, message: 'Inicio con Google exitoso.', token, usuario: usuario.toJSON() });
+
+        return res.json({
+            success: true,
+            message: 'Inicio con Google exitoso.',
+            token,
+            usuario: usuario.toJSON()
+        });
     } catch (error) {
-        console.error('\n❌ ERROR GOOGLE:', error.message);
-        res.status(500).json({ success: false, message: 'Error al validar con Google: ' + error.message });
+        console.error('Error interno en autenticación de Google:', error);
+        return res.status(401).json({
+            success: false,
+            message: 'No se pudo validar la autenticación con Google.'
+        });
     }
 });
 

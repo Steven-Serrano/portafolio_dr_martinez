@@ -81,37 +81,137 @@ router.get('/:id', proteger, soloAdmin, async (req, res) => {
 // EDITAR MI PERFIL: PUT /api/usuarios/me
 router.put('/me', proteger, async (req, res) => {
     try {
-        const { nombre, apellido, email, passwordActual, passwordNueva } = req.body || {};
-        const usuario = await Usuario.findById(req.usuario._id).select('+password');
-        if (!usuario) return res.status(404).json({ success: false, message: 'Usuario no encontrado.' });
-
-        if (nombre && nombre.trim()) usuario.nombre = nombre.trim();
-        if (apellido && apellido.trim()) usuario.apellido = apellido.trim();
-
-        if (email && email.toLowerCase().trim() !== usuario.email) {
-            const nuevoEmail = email.toLowerCase().trim();
-            const existe = await Usuario.findOne({ email: nuevoEmail });
-            if (existe) return res.status(400).json({ success: false, message: 'Ese correo ya esta registrado por otra cuenta.' });
-            usuario.email = nuevoEmail;
+        if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Los datos enviados no son válidos.'
+            });
         }
 
-        if (passwordNueva) {
-            // Si es cuenta Google, no pedimos contraseña actual (ya probó identidad al loguearse)
-            if (!usuario.esGoogle) {
-                if (!passwordActual) return res.status(400).json({ success: false, message: 'Para cambiar la contraseña escribe tu contraseña actual.' });
-                const ok = await usuario.compararPassword(passwordActual);
-                if (!ok) return res.status(400).json({ success: false, message: 'La contraseña actual no es correcta.' });
+        const { nombre, apellido, email, passwordActual, passwordNueva } = req.body;
+
+        const camposTexto = { nombre, apellido, email, passwordActual, passwordNueva };
+
+        for (const [campo, valor] of Object.entries(camposTexto)) {
+            if (valor !== undefined && typeof valor !== 'string') {
+                return res.status(400).json({
+                    success: false,
+                    message: `El campo ${campo} debe ser texto.`
+                });
             }
-            if (passwordNueva.length < 6) return res.status(400).json({ success: false, message: 'La nueva contraseña debe tener al menos 6 caracteres.' });
+        }
+
+        if (nombre !== undefined && (nombre.trim().length < 2 || nombre.trim().length > 50)) {
+            return res.status(400).json({
+                success: false,
+                message: 'El nombre debe tener entre 2 y 50 caracteres.'
+            });
+        }
+
+        if (apellido !== undefined && (apellido.trim().length < 2 || apellido.trim().length > 50)) {
+            return res.status(400).json({
+                success: false,
+                message: 'El apellido debe tener entre 2 y 50 caracteres.'
+            });
+        }
+
+        if (email !== undefined) {
+            const correo = email.trim();
+
+            if (
+                correo.length > 254 ||
+                !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Ingresa un correo electrónico válido.'
+                });
+            }
+        }
+
+        if (passwordActual !== undefined && passwordActual.length > 128) {
+            return res.status(400).json({
+                success: false,
+                message: 'La contraseña actual no es válida.'
+            });
+        }
+
+        if (passwordNueva !== undefined &&
+            (passwordNueva.length < 6 || passwordNueva.length > 128)) {
+            return res.status(400).json({
+                success: false,
+                message: 'La nueva contraseña debe tener entre 6 y 128 caracteres.'
+            });
+        }
+
+        const usuario = await Usuario.findById(req.usuario._id).select('+password');
+
+        if (!usuario) {
+            return res.status(404).json({
+                success: false,
+                message: 'Usuario no encontrado.'
+            });
+        }
+
+        if (nombre !== undefined) usuario.nombre = nombre.trim();
+        if (apellido !== undefined) usuario.apellido = apellido.trim();
+
+        if (email !== undefined) {
+            const nuevoEmail = email.trim().toLowerCase();
+
+            if (nuevoEmail !== usuario.email) {
+                const existe = await Usuario.findOne({ email: nuevoEmail });
+
+                if (existe) {
+                    return res.status(400).json({
+                        success: false,
+                        message: 'Ese correo ya está registrado por otra cuenta.'
+                    });
+                }
+
+                usuario.email = nuevoEmail;
+            }
+        }
+
+        if (passwordNueva !== undefined) {
+            if (!usuario.esGoogle) {
+                if (!passwordActual) {
+                    return res.status(400).json({
+                        success: false,
+                        message: 'Para cambiar la contraseña escribe tu contraseña actual.'
+                    });
+                }
+
+                const correcta = await usuario.compararPassword(passwordActual);
+
+                if (!correcta) {
+                    return res.status(400).json({
+                        success: false,
+                        message: 'La contraseña actual no es correcta.'
+                    });
+                }
+            }
+
             usuario.password = passwordNueva;
         }
 
         await usuario.save();
-        res.json({ success: true, message: 'Perfil actualizado.', usuario: usuario.toJSON() });
+
+        return res.json({
+            success: true,
+            message: 'Perfil actualizado.',
+            usuario: usuario.toJSON()
+        });
     } catch (error) {
-        res.status(500).json({ success: false, message: error.message });
+        console.error('Error interno al actualizar el perfil:', error);
+
+        return res.status(500).json({
+            success: false,
+            message: 'No se pudo actualizar el perfil.'
+        });
     }
 });
+
 // SUBIR AVATAR: POST /api/usuarios/avatar
 function subirAvatarCloudinary(buffer) {
     return new Promise((resolve, reject) => {
