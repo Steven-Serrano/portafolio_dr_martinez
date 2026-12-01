@@ -2,6 +2,7 @@
 
 const WORDS = require("./words");
 const PATTERNS = require("./patterns");
+const { moderarPertinencia } = require("./relevance");
 const { Profanease } = require("profanease");
 const spanishPack = require("profanease/langs/es");
 
@@ -51,7 +52,7 @@ function contieneFrase(texto, frase) {
     return new RegExp("(^|\\s)" + escapada + "(?=\\s|$)").test(texto);
 }
 
-function moderateContent(value) {
+function moderateContent(value, publication = {}) {
     try {
         if (typeof value !== "string" || !value.trim()) {
             return {
@@ -82,7 +83,7 @@ function moderateContent(value) {
                 "8": "b",
                 "@": "a"
             })[caracter])
-            .replace(/\b(?:[a-z0-9]\s+){3,}[a-z0-9]\b/g, grupo =>
+            .replace(/\b(?:[a-z0-9]\s+){2,}[a-z0-9]\b/g, grupo =>
                 grupo.replace(/\s+/g, "")
             )
             .replace(/([a-z])\1{2,}/g, "$1");
@@ -97,8 +98,7 @@ function moderateContent(value) {
                 word: null
             };
         }
-
-        // Amenazas explÃƒÂ­citas.
+        // Amenazas explicitas.
         for (const pattern of PATTERNS.threats || []) {
             pattern.lastIndex = 0;
 
@@ -106,6 +106,19 @@ function moderateContent(value) {
                 return {
                     action: "block",
                     category: "threat",
+                    word: null
+                };
+            }
+        }
+
+        // Criticas negativas al doctor o al servicio.
+        for (const pattern of PATTERNS.serviceCriticism || []) {
+            pattern.lastIndex = 0;
+
+            if (pattern.test(texto) || pattern.test(textoEvasion)) {
+                return {
+                    action: "block",
+                    category: "service_criticism",
                     word: null
                 };
             }
@@ -145,8 +158,7 @@ function moderateContent(value) {
                 };
             }
         }
-
-        // GroserÃƒÂ­as, insultos y tÃƒÂ©rminos sensibles:
+        // Groserias, insultos y terminos sensibles:
         // no hay excepciones por listas blancas.
         const tokens = textoEvasion.split(/\s+/).filter(Boolean);
 
@@ -160,6 +172,12 @@ function moderateContent(value) {
             }
         }
 
+        const relevancia = moderarPertinencia(value, publication);
+
+        if (relevancia.action !== "allow") {
+            return relevancia;
+        }
+
         return {
             action: "allow",
             category: null,
@@ -168,8 +186,7 @@ function moderateContent(value) {
 
     } catch (error) {
         console.error("[MODERATION]", error);
-
-        // Si falla la moderaciÃƒÂ³n, el comentario no se publica.
+        // Si falla la moderacion, el comentario no se publica.
         return {
             action: "review",
             category: "moderation_error",
@@ -178,8 +195,8 @@ function moderateContent(value) {
     }
 }
 
-function esApropiado(value) {
-    const resultado = moderateContent(value);
+function esApropiado(value, publication = {}) {
+    const resultado = moderateContent(value, publication);
 
     return {
         ok: resultado.action === "allow",

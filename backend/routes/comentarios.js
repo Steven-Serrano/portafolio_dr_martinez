@@ -100,20 +100,8 @@ router.post("/", proteger, async function (req, res) {
         }
 
         const contenido = cuerpo.contenido.trim();
-        const moderacion = moderation.moderateContent(contenido);
 
-        if (moderacion.action === "block") {
-            return res.status(400).json({
-                success: false,
-                code: "COMMENT_BLOCKED",
-                message: "Tu comentario contiene expresiones ofensivas o amenazas. Reformúlalo con respeto."
-            });
-        }
-
-        // Los errores de moderación no publican el comentario:
-        // se guarda inactivo para revisión administrativa.
-        const pendiente = moderacion.action !== "allow";
-
+        // Verificar primero que la publicación exista.
         const existe = await Publicacion.findById(cuerpo.publicacion);
 
         if (!existe) {
@@ -123,6 +111,23 @@ router.post("/", proteger, async function (req, res) {
             });
         }
 
+        // El administrador está exento de toda moderación.
+        const esAdmin = req.usuario?.rol === "admin";
+
+        const moderacion = esAdmin
+            ? { action: "allow", category: null }
+            : moderation.moderateContent(contenido, existe);
+
+        if (moderacion.action === "block") {
+            return res.status(400).json({
+                success: false,
+                code: "COMMENT_BLOCKED",
+                message: "Tu comentario contiene expresiones no permitidas. Reformúlalo."
+            });
+        }
+
+        // Si la moderación falla o solicita revisión, no se publica automáticamente.
+        const pendiente = !esAdmin && moderacion.action !== "allow";
         const com = await Comentario.create({
             usuario: req.usuario._id,
             publicacion: cuerpo.publicacion,
@@ -250,18 +255,6 @@ router.post("/:id/responder", proteger, soloAdmin, async function (req, res) {
         }
 
         const respuesta = respuestaRecibida.trim();
-
-        // Las respuestas administrativas también pasan por moderación.
-        // Cualquier resultado distinto de allow se rechaza.
-        const moderacion = moderation.moderateContent(respuesta);
-
-        if (moderacion.action !== "allow") {
-            return res.status(400).json({
-                success: false,
-                code: "RESPONSE_BLOCKED",
-                message: "La respuesta contiene expresiones no permitidas. Reformúlala con respeto."
-            });
-        }
 
         const com = await Comentario.findById(req.params.id);
 

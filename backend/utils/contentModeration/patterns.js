@@ -18,6 +18,30 @@ module.exports = {
     ],
 
     // Acusaciones graves y ataques a la reputación profesional.
+    // Criticas negativas sobre el servicio y la atencion.
+    serviceCriticism: [
+        /\b(?:la\s+)?consulta\s+(?:fue|es|resulto)\s+(?:muy\s+)?(?:costosa|cara|carisima)\b/,
+        /\bno\s+me\s+gusto\s+(?:para\s+nada\s+)?(?:la\s+)?(?:atencion|consulta|servicio|trato)\b/,
+        /\bno\s+(?:recomiendo|recomendaria)\s+(?:la\s+)?(?:atencion|consulta|servicio|trato|a\s+este\s+doctor)\b/,
+        /\b(?:el\s+)?tiempo\s+de\s+espera\s+(?:fue|es|estuvo)\s+(?:muy\s+)?(?:largo|excesivo|eterno)\b/,
+        /\b(?:la\s+)?(?:atencion|consulta|servicio|trato)\s+(?:podria|deberia)\s+mejorar\b/,
+        /\b(?:mala|pesima|terrible|deficiente)\s+(?:atencion|consulta|servicio|experiencia|trato)\b/,
+        /\b(?:atencion|consulta|servicio|experiencia|trato)\s+(?:muy\s+)?(?:mala|pesima|terrible|deficiente)\b/,
+        /\bme parecio (?:muy )?(?:demasiado )?(?:cara|costosa|carisima)\b/,
+        /\b(?:la )?(?:cita|consulta) me parecio (?:muy )?(?:demasiado )?(?:cara|costosa|carisima)\b/,
+        /\bel trato (?:que recibi )?(?:fue|resulto|ha sido) (?:muy )?(?:horrible|pesimo|terrible|deplorable|lamentable)\b/,
+        /\bno volveria a atenderme con (?:el|ella|este doctor|esta doctora|ese doctor|esa doctora)\b/,
+        /\bno volveria a (?:consultar|atenderme) con (?:el|ella|este doctor|esta doctora|ese doctor|esa doctora)\b/,
+        /\bsali (?:muy )?(?:decepcionado|decepcionada|insatisfecho|insatisfecha) de (?:la )?(?:consulta|cita|atencion)\b/,
+        /\bquede (?:muy )?(?:decepcionado|decepcionada|insatisfecho|insatisfecha) con (?:la )?(?:consulta|cita|atencion)\b/,
+        /\b(?:la )?(?:cita|consulta|atencion|servicio) me salio por un ojo de la cara\b/,
+        /\bme salio por un ojo de la cara (?:la )?(?:cita|consulta|atencion|servicio)\b/,
+        /\b(?:que )?pesimo (?:servicio|trato|doctor|atencion)\b/,
+        /\bfue una experiencia (?:muy )?(?:desagradable|decepcionante|horrible|terrible)\b/,
+        /\bme arrepiento de haber ido (?:a la )?(?:consulta|cita)\b/,
+        /\bel doctor no tiene etica\b/
+    ],
+
     seriousAccusations: [
         // Acusaciones escritas como palabras sueltas o unidas.
         /\bladron\b/,

@@ -47,6 +47,14 @@ module.exports = {
 
     // GROSERIAS Y PROFANIDAD
     profanity: [
+
+        // Variaciones adicionales de malparido e hijo de puta.
+        "malpario", "malparia", "malparios", "malparias",
+        "hijueputo", "hijueputos",
+        "hijo de puta", "hija de puta",
+        "hijos de puta", "hijas de puta",
+        "hijueputica", "hijueputicas",
+    
         "mierda", "mierdero", "mierdoso", "mierdosa",
         "puto", "puta", "putas", "putos",
         "hijueputa", "hijueputas", "gonorrea", "gonorreas",
@@ -78,7 +86,7 @@ module.exports = {
         "forro", "forra", "forros", "forras",
         "gilipollas", "capullo", "capulla",
         "capullos", "capullas", "jilipollas",
-        "hostia", "ostia", "cabrón", "cabróna"
+        "hostia", "ostia", "cabrón", "cabrona"
     ],
 
     // EXPRESIONES COLOMBIANAS Y LATINOAMERICANAS
@@ -111,6 +119,15 @@ module.exports = {
 
     // ABREVIACIONES Y EVASIONES COMUNES
     abbreviations: [
+
+        // Abreviaciones y evasiones adicionales.
+        "mlp", "mlpr", "m.l.p", "m-l-p",
+        "hdpta", "hdpt", "hdp", "h.d.p",
+        "h-d-p", "hptas", "hijuepts",
+        "malprdo", "malprida",
+    
+        "pto", "prra", "prro",
+        "pto", "prra", "prro",
         "mrda", "mrd", "mierd", "pta", "pt",
         "hdp", "hp", "hpta", "hpt", "hijuep",
         "cbrn", "vrg", "pndjo", "pndja",
@@ -187,6 +204,22 @@ module.exports = {
 
     // ATAQUES Y EXPRESIONES DENIGRANTES COMPLETAS
     phrases: [
+
+        // Expresiones compuestas y multiplicadores colombianos.
+        "triple hijueputa",
+        "triple hijueputas",
+        "triple hijueputo",
+        "doble hijueputa",
+        "doble hijueputas",
+        "doble setenta hijueputa",
+        "doble setenta hijueputas",
+        "triple malparido",
+        "triple malparida",
+        "doble malparido",
+        "doble malparida",
+        "malparido hijueputa",
+        "hijueputa malparido",
+    
         "poco hombre",
         "no eres un hombre",
         "no vales nada",

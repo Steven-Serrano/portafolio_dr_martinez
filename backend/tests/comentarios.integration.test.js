@@ -208,6 +208,34 @@ test("Impide publicar comentarios a usuarios baneados", async function () {
     assert.equal(respuesta.status, 403);
 });
 
+test("PRUEBA: ADMIN SIN CENSURA - publica comentarios con groserias", async function () {
+    const respuesta = await request(app)
+        .post("/api/comentarios")
+        .set("Authorization", `Bearer ${tokenAdmin}`)
+        .send({
+            publicacion: publicacion._id.toString(),
+            contenido: "Ese hp es un ejemplo para probar la excepcion."
+        });
+
+    assert.equal(respuesta.status, 201);
+    assert.equal(respuesta.body.success, true);
+    assert.equal(respuesta.body.comentario.contenido, "Ese hp es un ejemplo para probar la excepcion.");
+    assert.equal(respuesta.body.comentario.estadoModeracion, "approved");
+    assert.equal(respuesta.body.comentario.activo, true);
+});
+
+test("PRUEBA: ADMIN SIN CENSURA - responde comentarios con groserias", async function () {
+    const respuesta = await request(app)
+        .post(`/api/comentarios/${comentarioAprobadoId}/responder`)
+        .set("Authorization", `Bearer ${tokenAdmin}`)
+        .send({
+            respuesta: "Respuesta con hp para comprobar la excepcion."
+        });
+
+    assert.equal(respuesta.status, 200);
+    assert.equal(respuesta.body.success, true);
+    assert.equal(respuesta.body.comentario.respuesta, "Respuesta con hp para comprobar la excepcion.");
+});
 test("Impide que un usuario normal elimine comentarios", async function () {
     const respuesta = await request(app)
         .delete(`/api/comentarios/${comentarioAprobadoId}`)
