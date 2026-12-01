@@ -3,7 +3,6 @@ const router = express.Router();
 const Usuario = require('../models/Usuario');
 const upload = require('../middleware/upload');
 const cloudinary = require('../utils/cloudinary');
-const fs = require('fs');
 const Publicacion = require('../models/Publicacion');
 const Comentario = require('../models/Comentario');
 const { proteger } = require('../middleware/auth');
@@ -114,43 +113,124 @@ router.put('/me', proteger, async (req, res) => {
     }
 });
 // SUBIR AVATAR: POST /api/usuarios/avatar
-router.post('/avatar', proteger, upload.single('avatar'), async (req, res) => {
+function subirAvatarCloudinary(buffer) {
+    return new Promise((resolve, reject) => {
+        const flujo = cloudinary.uploader.upload_stream(
+            {
+                folder: 'avatares',
+                resource_type: 'image',
+                transformation: [
+                    { width: 400, height: 400, crop: 'fill', gravity: 'face' },
+                    { quality: 'auto', fetch_format: 'auto' }
+                ]
+            },
+            (error, resultado) => {
+                if (error) return reject(error);
+                resolve(resultado);
+            }
+        );
+
+        flujo.on('error', reject);
+        flujo.end(buffer);
+    });
+}
+
+function obtenerPublicIdAvatar(url) {
     try {
-        if (!req.file) return res.status(400).json({ success: false, message: 'No se recibio ninguna imagen.' });
-        
-        const usuario = await Usuario.findById(req.usuario._id);
-        if (!usuario) return res.status(404).json({ success: false, message: 'Usuario no encontrado.' });
-        
-        // Si ya tenia avatar, borrarlo de Cloudinary
-        if (usuario.avatar) {
-            try {
-                const publicId = usuario.avatar.split('/').pop().split('.')[0];
-                // Intentar borrar con la carpeta "avatares"
-                await cloudinary.uploader.destroy('avatares/' + publicId);
-            } catch (e) { /* ignorar si no existe */ }
+        const partes = new URL(url).pathname.split('/');
+        const indiceUpload = partes.indexOf('upload');
+
+        if (indiceUpload === -1) return null;
+
+        let ruta = partes.slice(indiceUpload + 1);
+
+        const indiceVersion = ruta.findIndex(parte => /^v\d+$/.test(parte));
+
+        if (indiceVersion !== -1) {
+            ruta = ruta.slice(indiceVersion + 1);
+        } else {
+            ruta = ruta.filter(parte => !parte.includes(',') && !parte.startsWith('c_'));
         }
-        
-        // Subir a Cloudinary en carpeta "avatares"
-        const result = await cloudinary.uploader.upload(req.file.path, {
-            folder: 'avatares',
-            transformation: [
-                { width: 400, height: 400, crop: 'fill', gravity: 'face' },
-                { quality: 'auto', fetch_format: 'auto' }
-            ]
-        });
-        
-        // Borrar archivo temporal local
-        fs.unlinkSync(req.file.path);
-        
-        usuario.avatar = result.secure_url;
+
+        if (!ruta.length) return null;
+
+        const ultimo = ruta.pop().replace(/\.[^.]+$/, '');
+
+        return [...ruta, ultimo].join('/');
+    } catch {
+        return null;
+    }
+}
+
+router.post('/avatar', proteger, upload.single('avatar'), async (req, res) => {
+    let nuevoPublicId = null;
+
+    try {
+        if (!req.file) {
+            return res.status(400).json({
+                success: false,
+                message: 'No se recibio ninguna imagen.'
+            });
+        }
+
+        const usuario = await Usuario.findById(req.usuario._id);
+
+        if (!usuario) {
+            return res.status(404).json({
+                success: false,
+                message: 'Usuario no encontrado.'
+            });
+        }
+
+        const avatarAnterior = usuario.avatar;
+
+        const resultado = await subirAvatarCloudinary(req.file.buffer);
+        nuevoPublicId = resultado.public_id;
+
+        usuario.avatar = resultado.secure_url;
         await usuario.save();
-        
-        res.json({ success: true, avatar: usuario.avatar, usuario: usuario.toJSON() });
+
+        // Eliminar el avatar anterior solo después de guardar el nuevo.
+        if (avatarAnterior && avatarAnterior !== usuario.avatar) {
+            const publicIdAnterior = obtenerPublicIdAvatar(avatarAnterior);
+
+            if (publicIdAnterior) {
+                try {
+                    await cloudinary.uploader.destroy(publicIdAnterior, {
+                        resource_type: 'image'
+                    });
+                } catch (error) {
+                    console.error('No se pudo eliminar el avatar anterior:', error.message);
+                }
+            }
+        }
+
+        return res.json({
+            success: true,
+            avatar: usuario.avatar,
+            usuario: usuario.toJSON()
+        });
     } catch (error) {
-        if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
-        res.status(500).json({ success: false, message: error.message });
+        // Si falla el guardado, limpiar la imagen nueva para evitar archivos huérfanos.
+        if (nuevoPublicId) {
+            try {
+                await cloudinary.uploader.destroy(nuevoPublicId, {
+                    resource_type: 'image'
+                });
+            } catch (errorLimpieza) {
+                console.error('No se pudo limpiar el avatar nuevo:', errorLimpieza.message);
+            }
+        }
+
+        console.error('Error al subir avatar:', error);
+
+        return res.status(500).json({
+            success: false,
+            message: 'No se pudo actualizar la imagen de perfil.'
+        });
     }
 });
+
 // BANEAR USUARIO (solo admin): PUT /api/usuarios/:id/ban
 router.put('/:id/ban', proteger, soloAdmin, async (req, res) => {
     try {
